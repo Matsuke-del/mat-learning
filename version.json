@@ -1,6 +1,6 @@
 {
- "version": "5.3.2",
- "code": 24,
- "notes": "Les commentaires envoyés depuis « Votre avis » arrivent maintenant directement chez Matsuké.",
+ "version": "5.3.3",
+ "code": 25,
+ "notes": "Correction : le texte du commentaire apparaît maintenant bien dans l'e-mail (Gmail).",
  "apk": "MatLearning.apk"
 }
