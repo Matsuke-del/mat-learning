@@ -459,10 +459,11 @@ new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData
 const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
-   FEEDBACK_EMAIL : adresse qui reçoit les commentaires. Les deux se remplissent le jour de la mise en ligne. */
-const APP_VERSION = '5.3.3', APP_CODE = 25;
+   FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
+const APP_VERSION = '5.3.4', APP_CODE = 26;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
-const FEEDBACK_EMAIL = 'Matsuke976@outlook.fr';
+// Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
+const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
 const STANDALONE = !Native && ((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true);
 const PLATFORM = Native ? 'Android (appli tablette)' : STANDALONE ? 'Appli installée (web)' : 'Navigateur web';
 let swReg = null, installEvt = null, swWaiting = false;
@@ -4026,9 +4027,9 @@ ACT.feedback = () => {
       ${last ? `<label class="prow" style="font-size:3.6vmin"><input type="checkbox" id="fblast" checked style="width:4vmin;height:4vmin"> <span>Joindre le dernier exercice joué : <b>${esc(last)}</b></span></label>` : ''}
       <h3>Votre prénom ou pseudo (facultatif)</h3>
       <input id="fbwho" class="inp" maxlength="30" placeholder="Facultatif" value="${esc(fb.who)}" autocomplete="off">
-      <p style="font-size:3.2vmin;opacity:.8">✉️ « Envoyer » ouvre votre application e-mail avec le message prêt : il suffit d'appuyer sur Envoyer. Aucune information sur les enfants n'est jointe, seulement la version de l'appli et le type d'appareil.</p>
-      <div class="prow"><button class="btn okbtn" data-a="fbSend" style="flex:1">✉️ Envoyer par e-mail</button><button class="btn" data-a="fbCopy">📋 Copier le texte</button></div>
-      ${mine.length ? `<h3>Mes derniers commentaires</h3>${mine.map(c => `<div class="fbl">${esc(c.date)} — ${esc(c.kind)}<br>${esc(c.text)}</div>`).join('')}` : ''}
+      <p style="font-size:3.2vmin;opacity:.8">📨 Le message est envoyé directement par Mat Learning. Sans internet, il est gardé et envoyé automatiquement plus tard. Aucune information sur les enfants n'est jointe, seulement la version de l'appli et le type d'appareil.</p>
+      <div class="prow"><button class="btn okbtn" data-a="fbSend" style="flex:1">📨 Envoyer mon avis</button></div>
+      ${mine.length ? `<h3>Mes derniers commentaires</h3>${mine.map(c => `<div class="fbl">${esc(c.date)} — ${esc(c.kind)} — ${!c.id ? '✉️ par e-mail' : c.sent ? '✅ envoyé' : '⏳ en attente d\'envoi'}<br>${esc(c.text)}</div>`).join('')}` : ''}
     </div></div>`);
 };
 const fbRead = () => { const t = document.getElementById('fbtext'), w = document.getElementById('fbwho'); if (t) fb.text = t.value; if (w) fb.who = w.value; };
@@ -4042,22 +4043,43 @@ function fbMessage() {
   lines.push(`Version : Mat Learning ${APP_VERSION} — ${PLATFORM}`, `Date : ${new Date().toLocaleDateString('fr-FR')}`);
   return { k, subject: `[Mat Learning] ${k[2]}`, body: lines.join('\n') };
 }
-function fbKeep(m) {
-  db.feedback = (db.feedback || []).concat([{ date: new Date().toLocaleDateString('fr-FR'), kind: m.k[1] + ' ' + m.k[2], text: fb.text.trim().slice(0, 300) }]).slice(-20); save();
+// Envoi interne : chaque avis va dans une file (db.fbQueue), envoyée tout de suite ou dès que l'appareil a internet
+async function fbPost(it) {
+  const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ access_key: FEEDBACK_KEY, subject: it.subject, from_name: 'Mat Learning', name: it.who || 'Anonyme', message: it.body }) });
+  let j = {}; try { j = await r.json(); } catch (e) { }
+  if (!r.ok || !j.success) throw new Error(j.message || ('HTTP ' + r.status));
 }
-ACT.fbSend = () => {
+let fbBusy = false;
+async function fbFlush() {
+  if (fbBusy || !FEEDBACK_KEY || !(db.fbQueue || []).length) return 0;
+  fbBusy = true; let sent = 0;
+  try {
+    while (db.fbQueue.length) {
+      const it = db.fbQueue[0];
+      try { await fbPost(it); } catch (e) { break; }
+      db.fbQueue.shift(); sent++;
+      const f = (db.feedback || []).find(x => x.id === it.id); if (f) f.sent = true;
+      save();
+    }
+  } finally { fbBusy = false; }
+  if (sent && screen === 'feedback') ACT.feedback();
+  return sent;
+}
+window.addEventListener('online', () => fbFlush());
+setTimeout(() => fbFlush(), 5000);
+ACT.fbSend = async () => {
   const m = fbMessage();
   if (!fb.text.trim()) { toast('Écrivez d\'abord votre message ✏️'); return; }
-  fbKeep(m);
-  openExternal(`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`);
-  toast('Merci pour votre avis ! 💛'); fb = null; setTimeout(ACT.feedback, 400);
-};
-ACT.fbCopy = async () => {
-  const m = fbMessage();
-  if (!fb.text.trim()) { toast('Écrivez d\'abord votre message ✏️'); return; }
-  const t = m.subject + '\n\n' + m.body;
-  try { await navigator.clipboard.writeText(t); toast('Texte copié 📋'); }
-  catch (e) { const a = document.getElementById('fbtext'); a.value = t; a.select(); try { document.execCommand('copy'); toast('Texte copié 📋'); } catch (e2) { toast('Sélectionnez le texte pour le copier'); } }
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  db.feedback = (db.feedback || []).concat([{ id, date: new Date().toLocaleDateString('fr-FR'), kind: m.k[1] + ' ' + m.k[2], text: fb.text.trim().slice(0, 300), sent: false }]).slice(-20);
+  db.fbQueue = (db.fbQueue || []).concat([{ id, subject: m.subject, body: m.body, who: fb.who.trim() }]).slice(-30);
+  save(); fb = null;
+  const b = document.querySelector('[data-a=fbSend]'); if (b) { b.disabled = true; b.textContent = '⏳ Envoi…'; }
+  await fbFlush();
+  const ok = (db.feedback.find(x => x.id === id) || {}).sent;
+  toast(ok ? 'Merci ! Votre avis est bien envoyé ✅' : 'Pas de connexion : votre avis sera envoyé automatiquement plus tard 📨');
+  ACT.feedback();
 };
 
 /* ---------- rotation de la tablette ---------- */

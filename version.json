@@ -1,6 +1,6 @@
 {
- "version": "5.3.3",
- "code": 25,
- "notes": "Correction : le texte du commentaire apparaît maintenant bien dans l'e-mail (Gmail).",
+ "version": "5.3.4",
+ "code": 26,
+ "notes": "Les avis s'envoient maintenant directement depuis Mat Learning, sans passer par l'application e-mail (et sont gardés pour plus tard sans internet).",
  "apk": "MatLearning.apk"
 }
