@@ -463,7 +463,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.4.1', APP_CODE = 28;
+const APP_VERSION = '5.4.2', APP_CODE = 29;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -4153,7 +4153,7 @@ function fbItem(c) {
   const st = !c.id ? '✉️ par e-mail' : c.sent ? '✅ envoyé' : '⏳ en attente d\'envoi';
   const sv = c.id in fbSeenView ? fbSeenView[c.id] : (c.seen || 0);
   const reps = (c.replies || []).map((r, i) => `<div class="fbrep">${i >= sv ? '<b class="fbnew">Nouveau</b> ' : ''}💬 <b>Réponse de Matsuké</b> — ${esc(r.date || '')}<br>${esc(r.text)}</div>`).join('');
-  const ref = c.id && (c.id.length === 8 || c.id.length === 12) ? ` — Réf. ${esc(c.id)}` : '';
+  const ref = /^[A-HJ-NP-Z2-9]{8}([A-HJ-NP-Z2-9]{4})?$/.test(c.id || '') ? ` — Réf. ${esc(c.id)}` : '';
   return `<div class="fbl">${esc(c.date)} — ${esc(c.kind)} — ${st}${ref}${c.re ? ` — ↩️ réponse à ${esc(c.re)}` : ''}<br>${esc(c.text)}${reps}
     ${c.replies && c.replies.length ? `<div class="prow" style="margin-top:1vmin"><button class="btn" data-a="fbReply" data-x="${esc(c.id)}">↩️ Répondre à Matsuké</button></div>` : ''}</div>`;
 }
