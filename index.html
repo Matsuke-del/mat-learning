@@ -418,6 +418,28 @@ h1.title,.wtitle,.result h2{font-weight:700}
 .exe{align-self:flex-start;font-size:4.6vmin;background:#fff;border:.5vmin dashed var(--c);border-radius:3vmin;padding:1.4vmin 3vmin;line-height:1.4}
 .exgo{align-self:center;font-size:4.6vmin;padding:1.6vmin 5vmin;margin-top:1vmin}
 @media (orientation:portrait){.exbox{padding:26vmin 5vmin 4vmin}.exm{left:50%;top:1vmin;transform:translateX(-50%)}}
+.colz{flex:1;display:flex;align-items:center;justify-content:center;gap:3vmin;min-height:0;padding:0 3vmin 2vmin}
+.cbox{height:min(72vh,58vw);aspect-ratio:1;background:#fff;border-radius:3vmin;box-shadow:0 1vmin 3vmin #0002;overflow:hidden;flex:none}
+.csvg{width:100%;height:100%;display:block}
+.csvg .creg>*{fill:#fff;stroke:#333;stroke-width:2.2;stroke-linejoin:round;transition:fill .25s;cursor:pointer}
+.csvg .creg>.cbad{animation:cbad .5s}
+@keyframes cbad{0%,100%{stroke:#333;stroke-width:2.2}30%,70%{stroke:#e53935;stroke-width:5}}
+.csvg .cdeco{pointer-events:none}.csvg .cdeco *{stroke:#333;stroke-width:2;stroke-linecap:round}
+.csvg .clabs{pointer-events:none}
+.csvg .clab{font:700 13px Fredoka,sans-serif;fill:#333;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;transition:opacity .3s}
+.csvg .clab circle{fill:#333;stroke:#fff;stroke-width:1px}
+.csvg .clab.done{opacity:.18}
+.cside{display:flex;flex-direction:column;align-items:center;gap:2vmin;max-height:100%;overflow:auto;padding:1vmin}
+.cpals{display:grid;grid-template-columns:repeat(2,auto);gap:1.6vmin 2.4vmin}
+.cpals.free{grid-template-columns:repeat(3,auto)}
+.cpal{display:flex;align-items:center;gap:1.4vmin;padding:1vmin 2vmin 1vmin 1vmin;border-radius:5vmin;background:#fff;min-width:0}
+.cpal span{width:8vmin;height:8vmin;border-radius:50%;background:var(--h);border:.6vmin solid #fff;box-shadow:0 0 0 .3vmin #0003;flex:none}
+.cpals.free .cpal{padding:1vmin}
+.cpal b{font-size:5vmin;min-width:6vmin;text-align:left;white-space:nowrap}
+.cpal b.dots{font-size:4vmin;letter-spacing:-.3vmin}
+.cpal.on{outline:1.1vmin solid var(--c);transform:scale(1.08)}
+.cfin{font-size:4.5vmin}
+@media (orientation:portrait){.colz{flex-direction:column}.cbox{height:auto;width:min(92vw,56vh)}.cpals,.cpals.free{grid-template-columns:repeat(4,auto)}}
 </style>
 </head>
 <body>
@@ -465,7 +487,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.4.3', APP_CODE = 30;
+const APP_VERSION = '5.5', APP_CODE = 31;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -3007,7 +3029,7 @@ WORLDS.forEach(w => { if (w.levels && !w.eval) w.levels = w.levels.map((l, i) =>
    reprend ces exercices. Il faut 80 % de bonnes réponses du premier coup
    pour le réussir et débloquer la suite.
    ===================================================================== */
-const CHECK_SKIP = ['memoire', 'puzzles', 'musique', 'dessin', 'evaluation'];
+const CHECK_SKIP = ['memoire', 'puzzles', 'musique', 'dessin', 'evaluation', 'coloriage'];
 const CHECK_PASS = 0.8;
 // niveaux qui commencent une nouvelle compétence : on fait le contrôle juste avant
 const CHECK_BEFORE = {
@@ -3036,7 +3058,7 @@ WORLDS.forEach(w => {
 /* =====================================================================
    ÉVALUATIONS : un bilan par âge, qui pioche dans toutes les matières
    ===================================================================== */
-const EVAL_SKIP = ['memoire', 'puzzles', 'dessin', 'evaluation'];
+const EVAL_SKIP = ['memoire', 'puzzles', 'dessin', 'evaluation', 'coloriage'];
 function evalPlan(age, n) {
   // pour chaque matière : les niveaux (QCM) de cet âge, sinon ceux de l'âge juste en dessous
   const doms = [];
@@ -3059,8 +3081,322 @@ const EVAL_N = { 3: 10, 4: 10, 5: 12, 6: 12, 7: 15, 8: 15 };
 WORLDS.push({ id: 'evaluation', name: 'Évaluations', icon: '📝', color: '#00897b', eval: true,
   levels: [3, 4, 5, 6, 7, 8].map(a => ({ age: a, title: `Bilan ${a} ans`, n: EVAL_N[a], evalAge: a, gen: i => evalQ(i) })) });
 
+/* =====================================================================
+   COLORIAGES MAGIQUES (5.5) : colorier un dessin selon un code
+   (points, chiffres, formes, lettres, calculs, mots…) ou librement.
+   Chaque zone du dessin a la couleur « prévue » ; le code dit laquelle.
+   ===================================================================== */
+const CPAL = {
+  rouge: ['#e53935', 'rouge', 'red'], orange: ['#fb8c00', 'orange', 'orange'], jaune: ['#fdd835', 'jaune', 'yellow'],
+  vert: ['#43a047', 'vert', 'green'], bleu: ['#1e88e5', 'bleu', 'blue'], violet: ['#8e24aa', 'violet', 'purple'],
+  rose: ['#f48fb1', 'rose', 'pink'], marron: ['#8d6e63', 'marron', 'brown'], gris: ['#b0bec5', 'gris', 'grey'],
+  ciel: ['#81d4fa', 'bleu ciel', 'light blue'] };
+const CFREE = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#f48fb1', '#8d6e63', '#81d4fa', '#a5d6a7', '#b0bec5', '#212121'];
+const cStar = (cx, cy, R, r, n = 5) => { const p = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r : R; p.push((cx + d * Math.cos(a)).toFixed(1) + ',' + (cy + d * Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}"/>`; };
+const cFlower = (cx, cy, R, k = 6) => { const P = i => { const a = -Math.PI / 2 + i * 2 * Math.PI / k; return (cx + R * Math.cos(a)).toFixed(1) + ',' + (cy + R * Math.sin(a)).toFixed(1); }, r = (R * Math.sin(Math.PI / k) * 1.08).toFixed(1);
+  let d = 'M' + P(0); for (let i = 1; i <= k; i++) d += ` A${r},${r} 0 1,1 ${P(i)}`; return `<path d="${d} Z"/>`; };
+const cCloud = (x, y, s = 1) => `<path d="M${x - 40 * s},${y + 14 * s} a${16 * s},${16 * s} 0 0,1 ${6 * s},${-28 * s} a${22 * s},${22 * s} 0 0,1 ${38 * s},${-12 * s} a${18 * s},${18 * s} 0 0,1 ${32 * s},${14 * s} a${14 * s},${14 * s} 0 0,1 ${4 * s},${26 * s} Z"/>`;
+const cArc = (cx, cy, R, r) => `<path d="M${cx - R},${cy} A${R},${R} 0 0,1 ${cx + R},${cy} L${cx + r},${cy} A${r},${r} 0 0,0 ${cx - r},${cy} Z"/>`;
+const cRays = (cx, cy, r1, r2, n = 8) => range(0, n - 1).map(i => { const a = i * 2 * Math.PI / n + 0.3; return `<line x1="${(cx + r1 * Math.cos(a)).toFixed(1)}" y1="${(cy + r1 * Math.sin(a)).toFixed(1)}" x2="${(cx + r2 * Math.cos(a)).toFixed(1)}" y2="${(cy + r2 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
+// une zone = [forme SVG, couleur prévue, x et y de l'étiquette, largeur dispo pour l'étiquette]
+const SCENES = [
+  { id: 'glace', name: 'la glace', easy: 1, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 52, 40, 60],
+    [cStar(250, 58, 26, 11), 'jaune', 250, 61, 18],
+    [cStar(48, 245, 22, 10), 'jaune', 48, 248, 16],
+    ['<polygon points="106,168 194,168 150,290"/>', 'orange', 150, 203, 40],
+    ['<circle cx="118" cy="150" r="34"/>', 'rose', 106, 166, 30],
+    ['<circle cx="182" cy="150" r="34"/>', 'marron', 194, 166, 30],
+    ['<circle cx="150" cy="104" r="38"/>', 'vert', 150, 106, 50],
+    ['<circle cx="150" cy="56" r="14"/>', 'rouge', 150, 58, 20]],
+    deco: '<path d="M150,43 Q154,28 170,24" fill="none"/><path d="M128,216 L156,262 M172,216 L144,262" fill="none" stroke-width="1.5"/>' },
+  { id: 'maison', name: 'la maison', easy: 1, r: [
+    ['<rect x="0" y="0" width="300" height="222"/>', 'ciel', 262, 110, 50],
+    ['<rect x="0" y="218" width="300" height="82"/>', 'vert', 45, 268, 60],
+    ['<circle cx="48" cy="48" r="25"/>', 'jaune', 48, 50, 38],
+    [cCloud(225, 52, 1), 'gris', 228, 52, 40],
+    ['<rect x="173" y="78" width="22" height="50"/>', 'marron', 184, 98, 16],
+    ['<rect x="82" y="142" width="126" height="98"/>', 'orange', 106, 225, 26],
+    ['<polygon points="64,146 145,78 226,146"/>', 'rouge', 145, 124, 60],
+    ['<rect x="128" y="178" width="34" height="62" rx="3"/>', 'marron', 145, 212, 26],
+    ['<rect x="90" y="158" width="30" height="30"/>', 'bleu', 105, 174, 24],
+    ['<rect x="170" y="158" width="30" height="30"/>', 'bleu', 185, 174, 24],
+    ['<rect x="240" y="170" width="18" height="64"/>', 'marron', 249, 210, 14],
+    ['<circle cx="249" cy="150" r="32"/>', 'vert', 249, 146, 46],
+    ['<polygon points="134,240 156,240 178,300 112,300"/>', 'gris', 145, 278, 36]],
+    deco: '<g stroke-width="2.5">' + cRays(48, 48, 30, 42) + '</g><circle cx="156" cy="228" r="2.5" fill="#333"/><path d="M105,158 V188 M90,173 H120 M185,158 V188 M170,173 H200" fill="none" stroke-width="1.5"/>' },
+  { id: 'arcenciel', name: 'l\'arc-en-ciel', easy: 1, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 52, 100, 50],
+    ['<circle cx="262" cy="42" r="24"/>', 'jaune', 262, 44, 36],
+    [cArc(150, 252, 135, 116), 'rouge', 0, 0, 22, 125],
+    [cArc(150, 252, 116, 97), 'orange', 0, 0, 22, 106],
+    [cArc(150, 252, 97, 78), 'jaune', 0, 0, 22, 87],
+    [cArc(150, 252, 78, 59), 'vert', 0, 0, 22, 68],
+    [cArc(150, 252, 59, 40), 'bleu', 0, 0, 22, 49],
+    [cArc(150, 252, 40, 21), 'violet', 0, 0, 20, 30],
+    ['<rect x="0" y="252" width="300" height="48"/>', 'vert', 150, 280, 60],
+    [cCloud(38, 246, 1.05), 'gris', 36, 244, 40],
+    [cCloud(266, 246, 1.05), 'gris', 264, 244, 40]],
+    deco: '<g stroke-width="2.5">' + cRays(262, 42, 29, 40) + '</g>' },
+  { id: 'ballons', name: 'les ballons', easy: 1, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 40, 270, 50],
+    ['<ellipse cx="85" cy="95" rx="40" ry="50"/>', 'rouge', 85, 95, 46],
+    ['<ellipse cx="215" cy="95" rx="40" ry="50"/>', 'bleu', 215, 95, 46],
+    ['<ellipse cx="150" cy="70" rx="42" ry="52"/>', 'jaune', 150, 70, 48],
+    ['<ellipse cx="150" cy="168" rx="34" ry="42"/>', 'vert', 150, 165, 40],
+    [cCloud(250, 250, 1.1), 'gris', 248, 248, 44],
+    ['<polygon points="118,300 182,300 168,262 132,262"/>', 'orange', 150, 284, 40]],
+    deco: '<path d="M85,145 Q95,200 140,262 M215,145 Q205,200 160,262 M150,210 Q146,240 150,262" fill="none"/><path d="M78,148 L92,148 L85,140 Z M208,148 L222,148 L215,140 Z M143,216 L157,216 L150,208 Z" fill="#555"/>' },
+  { id: 'poisson', name: 'le poisson', r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 40, 40, 50],
+    ['<path d="M0,250 Q75,232 150,250 T300,248 V300 H0 Z"/>', 'jaune', 160, 282, 60],
+    ['<path d="M22,258 C10,222 42,200 28,166 C22,146 48,134 54,150 C64,178 44,200 60,258 Z"/>', 'vert', 42, 226, 22],
+    ['<path d="M254,258 C244,226 276,204 262,176 C256,158 280,148 286,162 C298,188 276,206 292,258 Z"/>', 'vert', 274, 230, 22],
+    ['<ellipse cx="228" cy="262" rx="34" ry="20"/>', 'gris', 228, 266, 40],
+    [cStar(95, 266, 22, 10), 'rose', 95, 269, 16],
+    ['<path d="M98,104 Q140,28 184,100 Z"/>', 'rouge', 141, 76, 30],
+    ['<polygon points="76,140 26,100 34,140 26,180"/>', 'rouge', 44, 140, 22],
+    ['<ellipse cx="140" cy="140" rx="74" ry="50"/>', 'orange', 158, 165, 40],
+    ['<path d="M104,99 Q116,140 104,181 L126,189 Q138,140 126,91 Z"/>', 'jaune', 117, 142, 20],
+    ['<circle cx="228" cy="88" r="14"/>', 'ciel', 228, 90, 20],
+    ['<circle cx="252" cy="50" r="11"/>', 'ciel', 252, 52, 16]],
+    deco: '<circle cx="182" cy="124" r="11" fill="#fff"/><circle cx="185" cy="124" r="5" fill="#222"/><path d="M200,152 Q207,156 212,150" fill="none"/>' },
+  { id: 'bateau', name: 'le bateau', r: [
+    ['<rect x="0" y="0" width="300" height="200"/>', 'ciel', 40, 120, 50],
+    ['<circle cx="256" cy="46" r="24"/>', 'jaune', 256, 48, 36],
+    [cCloud(72, 52, 1), 'gris', 74, 52, 40],
+    ['<path d="M0,190 Q37,178 75,190 T150,190 T225,190 T300,190 V300 H0 Z"/>', 'bleu', 52, 272, 60],
+    ['<polygon points="156,62 156,188 230,188"/>', 'jaune', 176, 160, 30],
+    ['<polygon points="144,80 144,188 86,188"/>', 'orange', 124, 166, 26],
+    ['<polygon points="152,26 152,58 190,42"/>', 'violet', 164, 43, 18],
+    ['<path d="M66,196 L234,196 L208,246 L92,246 Z"/>', 'rouge', 150, 228, 50],
+    ['<ellipse cx="236" cy="268" rx="26" ry="13"/>', 'orange', 238, 270, 26],
+    ['<polygon points="258,268 276,256 276,280"/>', 'rose', 270, 268, 10]],
+    deco: '<rect x="147" y="26" width="6" height="170" fill="#8d6e63"/><circle cx="110" cy="214" r="6" fill="#fff"/><circle cx="190" cy="214" r="6" fill="#fff"/><circle cx="217" cy="265" r="2.5" fill="#222"/><g stroke-width="2.5">' + cRays(256, 46, 29, 40) + '</g><path d="M200,90 q8,-8 16,0 q8,-8 16,0 M40,140 q6,-6 12,0 q6,-6 12,0" fill="none"/>' },
+  { id: 'papillon', name: 'le papillon', r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 150, 22, 50],
+    ['<rect x="0" y="250" width="300" height="50"/>', 'vert', 150, 280, 60],
+    ['<ellipse cx="96" cy="104" rx="58" ry="44" transform="rotate(-25 96 104)"/>', 'violet', 116, 92, 30],
+    ['<ellipse cx="204" cy="104" rx="58" ry="44" transform="rotate(25 204 104)"/>', 'violet', 184, 92, 30],
+    ['<ellipse cx="110" cy="186" rx="40" ry="32" transform="rotate(20 110 186)"/>', 'rose', 116, 172, 26],
+    ['<ellipse cx="190" cy="186" rx="40" ry="32" transform="rotate(-20 190 186)"/>', 'rose', 184, 172, 26],
+    ['<circle cx="74" cy="116" r="17"/>', 'jaune', 74, 118, 26],
+    ['<circle cx="226" cy="116" r="17"/>', 'jaune', 226, 118, 26],
+    ['<circle cx="100" cy="200" r="12"/>', 'orange', 100, 202, 18],
+    ['<circle cx="200" cy="200" r="12"/>', 'orange', 200, 202, 18],
+    ['<ellipse cx="150" cy="158" rx="12" ry="66"/>', 'marron', 150, 170, 16],
+    ['<circle cx="150" cy="82" r="15"/>', 'marron', 150, 84, 20],
+    [cFlower(42, 256, 26, 6), 'rouge', 42, 236, 16],
+    ['<circle cx="42" cy="256" r="11"/>', 'jaune', 42, 258, 16],
+    [cFlower(258, 256, 26, 6), 'orange', 258, 236, 16],
+    ['<circle cx="258" cy="256" r="11"/>', 'jaune', 258, 258, 16]],
+    deco: '<path d="M144,70 Q130,40 112,34 M156,70 Q170,40 188,34" fill="none"/><circle cx="112" cy="34" r="4" fill="#333"/><circle cx="188" cy="34" r="4" fill="#333"/>' },
+  { id: 'fusee', name: 'la fusée', r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 40, 160, 50],
+    ['<circle cx="62" cy="64" r="27"/>', 'jaune', 62, 66, 36],
+    ['<circle cx="238" cy="232" r="38"/>', 'orange', 228, 244, 40],
+    [cStar(250, 52, 23, 10), 'jaune', 250, 55, 17],
+    [cStar(46, 236, 21, 9), 'jaune', 46, 239, 15],
+    [cStar(268, 140, 17, 8), 'jaune', 268, 143, 12],
+    ['<path d="M122,160 L70,238 L124,216 Z"/>', 'violet', 106, 212, 18],
+    ['<path d="M178,160 L230,238 L176,216 Z"/>', 'violet', 194, 212, 18],
+    ['<path d="M126,212 Q150,290 174,212 Z"/>', 'orange', 150, 236, 24],
+    ['<path d="M150,40 C186,76 190,150 182,214 L118,214 C110,150 114,76 150,40 Z"/>', 'gris', 150, 190, 40],
+    ['<path d="M150,40 C168,58 177,80 181,100 L119,100 C123,80 132,58 150,40 Z"/>', 'rouge', 150, 80, 30],
+    ['<circle cx="150" cy="140" r="18"/>', 'ciel', 150, 142, 26]],
+    deco: '<circle cx="220" cy="220" r="6" fill="none"/><circle cx="252" cy="248" r="8" fill="none"/><circle cx="30" cy="30" r="2" fill="#fff" stroke="none"/><circle cx="200" cy="20" r="2" fill="#fff" stroke="none"/><circle cx="110" cy="270" r="2" fill="#fff" stroke="none"/>' },
+  { id: 'tortue', name: 'la tortue', r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 150, 30, 50],
+    ['<circle cx="262" cy="44" r="22"/>', 'jaune', 262, 46, 32],
+    [cCloud(70, 56, 0.95), 'gris', 72, 56, 40],
+    ['<path d="M0,226 Q150,206 300,226 V300 H0 Z"/>', 'jaune', 160, 280, 60],
+    ['<ellipse cx="98" cy="222" rx="15" ry="20"/>', 'vert', 98, 232, 18],
+    ['<ellipse cx="134" cy="230" rx="15" ry="20"/>', 'vert', 134, 240, 18],
+    ['<ellipse cx="190" cy="230" rx="15" ry="20"/>', 'vert', 190, 240, 18],
+    ['<ellipse cx="226" cy="222" rx="15" ry="20"/>', 'vert', 226, 232, 18],
+    ['<polygon points="74,194 34,214 78,214"/>', 'vert', 60, 208, 14],
+    ['<circle cx="264" cy="160" r="25"/>', 'vert', 264, 176, 20],
+    ['<path d="M66,210 A96,90 0 0,1 258,210 Z"/>', 'marron', 162, 200, 30],
+    ['<polygon points="162,112 188,126 188,156 162,170 136,156 136,126"/>', 'orange', 162, 143, 34],
+    ['<polygon points="104,152 126,164 126,190 104,202 84,190 84,164"/>', 'orange', 105, 180, 30],
+    ['<polygon points="220,152 240,164 240,190 220,202 198,190 198,164"/>', 'orange', 219, 180, 30],
+    [cFlower(36, 262, 18, 5), 'rose', 36, 262, 14]],
+    deco: '<g stroke-width="2.5">' + cRays(262, 44, 27, 37) + '</g><circle cx="272" cy="152" r="4" fill="#222"/><path d="M278,164 Q284,166 287,161" fill="none"/>' },
+  { id: 'chat', name: 'le chat', r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 230, 120, 40],
+    ['<circle cx="44" cy="44" r="25"/>', 'jaune', 44, 46, 38],
+    [cCloud(150, 44, 0.9), 'gris', 152, 44, 40],
+    ['<ellipse cx="236" cy="48" rx="16" ry="12"/>', 'violet', 234, 50, 16],
+    ['<ellipse cx="270" cy="48" rx="16" ry="12"/>', 'violet', 272, 50, 16],
+    ['<ellipse cx="240" cy="72" rx="11" ry="9"/>', 'rose', 239, 74, 12],
+    ['<ellipse cx="266" cy="72" rx="11" ry="9"/>', 'rose', 267, 74, 12],
+    ['<path d="M0,170 Q20,140 45,160 Q60,130 85,158 Q100,150 105,175 L105,240 L0,240 Z"/>', 'vert', 30, 180, 30],
+    ['<path d="M300,170 Q280,140 255,160 Q240,130 215,158 Q200,150 195,175 L195,240 L300,240 Z"/>', 'vert', 270, 180, 30],
+    ['<path d="M12,200 L12,250 L40,250 L40,200 L26,186 Z"/>', 'marron', 26, 226, 22],
+    ['<path d="M54,200 L54,250 L82,250 L82,200 L68,186 Z"/>', 'marron', 68, 226, 22],
+    ['<path d="M218,200 L218,250 L246,250 L246,200 L232,186 Z"/>', 'marron', 232, 226, 22],
+    ['<path d="M260,200 L260,250 L288,250 L288,200 L274,186 Z"/>', 'marron', 274, 226, 22],
+    ['<rect x="0" y="246" width="300" height="54"/>', 'vert', 150, 288, 30],
+    ['<path d="M190,262 C246,266 262,206 240,184 C232,176 220,182 226,194 C238,218 226,244 190,244 Z"/>', 'orange', 238, 216, 14],
+    ['<ellipse cx="150" cy="248" rx="50" ry="50"/>', 'orange', 116, 240, 18],
+    ['<ellipse cx="150" cy="254" rx="25" ry="34"/>', 'jaune', 150, 250, 30],
+    ['<ellipse cx="126" cy="290" rx="16" ry="10"/>', 'jaune', 126, 291, 18],
+    ['<ellipse cx="174" cy="290" rx="16" ry="10"/>', 'jaune', 174, 291, 18],
+    ['<path d="M106,140 L96,78 L144,110 Z"/>', 'orange', 112, 106, 16],
+    ['<path d="M194,140 L204,78 L156,110 Z"/>', 'orange', 188, 106, 16],
+    ['<circle cx="150" cy="152" r="52"/>', 'orange', 150, 122, 40],
+    ['<circle cx="121" cy="176" r="12"/>', 'rose', 121, 178, 20],
+    ['<circle cx="179" cy="176" r="12"/>', 'rose', 179, 178, 20],
+    ['<rect x="112" y="196" width="76" height="13" rx="6"/>', 'rouge', 132, 203, 20],
+    ['<circle cx="150" cy="214" r="9"/>', 'jaune', 150, 215, 12]],
+    deco: '<g stroke-width="2.5">' + cRays(44, 44, 30, 41) + '</g><path d="M110,118 L104,90 L130,108 Z M190,118 L196,90 L170,108 Z" fill="#f8bbd0" stroke-width="1.5"/><circle cx="130" cy="148" r="8" fill="#222"/><circle cx="170" cy="148" r="8" fill="#222"/><circle cx="132" cy="145" r="2.5" fill="#fff" stroke="none"/><circle cx="172" cy="145" r="2.5" fill="#fff" stroke="none"/><path d="M144,162 L156,162 L150,169 Z" fill="#f06292"/><path d="M150,169 Q150,178 140,178 M150,169 Q150,178 160,178 M78,158 L106,163 M78,172 L106,170 M222,158 L194,163 M222,172 L194,170" fill="none" stroke-width="1.5"/><path d="M253,44 V78" fill="none" stroke-width="5"/><path d="M250,40 Q244,26 238,24 M256,40 Q262,26 268,24" fill="none" stroke-width="1.5"/>' },
+];
+
+// ---- les codes : à chaque couleur du dessin on donne une valeur, et chaque zone affiche une « question » qui vaut cette valeur
+const CSHAPES = ['●', '▲', '■', '★', '♥', '◆', '⬟', '✚'];
+const CSHAPE_N = { '●': 'le rond', '▲': 'le triangle', '■': 'le carré', '★': 'l\'étoile', '♥': 'le cœur', '◆': 'le losange', '⬟': 'le pentagone', '✚': 'la croix' };
+const CMODES = {
+  libre: { free: 1 },
+  points: { max: 3, vals: k => range(1, k), lab: v => '•'.repeat(v), dots: 1, sp: v => `Il y a ${v} point${v > 1 ? 's' : ''}` },
+  chiffres: { vals: k => range(1, k), lab: v => '' + v, sp: v => `C'est le ${v}` },
+  formes: { vals: k => CSHAPES.slice(0, k), lab: v => v, sp: v => `C'est ${CSHAPE_N[v]}` },
+  lettres: { vals: k => shuffle('ABCDEFGHIJLMNOPRSTU'.split('')).slice(0, k).sort(), lab: v => v, sp: v => `C'est la lettre ${v}` },
+  minuscules: { vals: k => shuffle('ABDEFGHLMNRT'.split('')).slice(0, k).sort(), lab: v => v.toLowerCase(), code: v => v + ' ' + v.toLowerCase(), sp: v => `C'est la lettre ${v}` },
+  plus1: { vals: k => shuffle(range(2, 9)).slice(0, k).sort((a, b) => a - b), lab: v => pick([`${v - 1}+1`, `${v + 1}−1`]), calc: 1 },
+  add: { vals: (k, o) => shuffle(range(o.min || 2, o.max)).slice(0, k).sort((a, b) => a - b), lab: v => { const a = rint(1, v - 1); return `${a}+${v - a}`; }, calc: 1 },
+  doubles: { vals: k => shuffle([2, 4, 6, 8, 10, 12, 14, 16, 18, 20]).slice(0, k).sort((a, b) => a - b), lab: v => pick([`${v / 2}+${v / 2}`, `${v / 2}+${v / 2}`, `double de ${v / 2}`]), calc: 1 },
+  sub: { vals: (k, o) => shuffle(range(o.min || 1, o.max - 1)).slice(0, k).sort((a, b) => a - b), lab: (v, o) => { const a = rint(v + 1, o.max); return `${a}−${a - v}`; }, calc: 1 },
+  addsub: { vals: (k, o) => shuffle(range(2, o.max - 1)).slice(0, k).sort((a, b) => a - b), lab: (v, o) => { if (Math.random() < .5) { const a = rint(1, v - 1); return `${a}+${v - a}`; } const a = rint(v + 1, o.max); return `${a}−${a - v}`; }, calc: 1 },
+  cent: { vals: k => shuffle(range(3, 10).map(x => x * 10)).slice(0, k).sort((a, b) => a - b), lab: v => { if (Math.random() < .5) { const a = rint(1, v / 10 - 1) * 10; return `${a}+${v - a}`; } const a = rint(v / 10 + 1, 10) * 10; return `${a}−${a - v}`; }, calc: 1 },
+  mul: { vals: (k, o) => { const s = [...new Set(o.t.flatMap(a => range(2, 10).map(b => a * b)))]; return shuffle(s).slice(0, k).sort((a, b) => a - b); },
+    lab: (v, o) => { const f = []; o.t.forEach(a => { if (v % a === 0 && v / a >= 1 && v / a <= 10) f.push(Math.random() < .5 ? `${a}×${v / a}` : `${v / a}×${a}`); }); return pick(f); }, calc: 1 },
+  div: { vals: k => shuffle(range(2, 10)).slice(0, k).sort((a, b) => a - b), lab: v => { const b = rint(2, 9); return `${v * b}÷${b}`; }, calc: 1 },
+  melange: { vals: k => shuffle(range(2, 30)).slice(0, k).sort((a, b) => a - b), lab: v => { const r = Math.random();
+    if (r < .25) { const a = rint(1, v - 1); return `${a}+${v - a}`; } if (r < .5) { const a = rint(v + 1, v + 20); return `${a}−${a - v}`; }
+    if (r < .75) { const f = range(2, 9).filter(b => v % b === 0 && v / b <= 10 && v / b >= 2); if (f.length) { const b = pick(f); return `${b}×${v / b}`; } }
+    const b = rint(2, 5); return `${v * b}÷${b}`; }, calc: 1 },
+  mots: { vals: k => null, word: 'fr', sp: (v, c) => `C'est écrit ${CPAL[c][1]}` },
+  anglais: { vals: k => null, word: 'en', sp: (v, c) => `${CPAL[c][2]}, c'est ${CPAL[c][1]} en français` },
+  lettresnb: { vals: k => shuffle(range(11, 20)).slice(0, k).sort((a, b) => a - b), lab: v => frNum(v), sp: v => `C'est écrit ${frNum(v)}, c'est le ${v}` },
+};
+const cSpeak = t => t.replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ');
+// q = { type:'color', scene, mode, opt }
+function qColor(mode, opt = {}) {
+  const pool = SCENES.filter(s => !opt.easy || s.easy);
+  const sc = pick(pool);
+  return { type: 'color', key: 'col-' + sc.id, scene: sc, mode, opt,
+    say: CMODES[mode].free ? 'Choisis une couleur, puis touche le dessin pour le colorier !' : CMODES[mode].word ? 'Lis le nom de la couleur dans chaque partie du dessin, puis colorie-la !' : 'Regarde le code en bas : chaque partie du dessin a sa couleur. Choisis une couleur, puis touche les bonnes parties !' };
+}
+function renderColor() {
+  const q = G.q, sc = q.scene, M = CMODES[q.mode], o = q.opt || {};
+  // couleurs du dessin, de la plus présente à la moins présente ; on garde au plus K couleurs codées
+  const cnt = {}; sc.r.forEach(r => cnt[r[1]] = (cnt[r[1]] || 0) + 1);
+  const cols = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  const K = M.free ? 0 : Math.min(o.k || 7, cols.length);
+  const keep = shuffle(cols.slice(0, K));
+  const vals = M.free ? [] : M.word ? keep.map(c => c) : M.vals(K, o);
+  const code = {}; keep.forEach((c, i) => code[c] = vals[i]);
+  const zones = sc.r.map((r, i) => {
+    const need = M.free ? null : (r[1] in code ? r[1] : null);
+    let lab = '';
+    if (need) lab = M.word ? CPAL[need][M.word === 'en' ? 2 : 1] : M.lab(code[need], o);
+    return { i, need, lab, val: need ? code[need] : null, fill: null, bad: 0, pre: !M.free && !need ? r[1] : null };
+  });
+  G.col = { zones, code, keep, sel: null, todo: zones.filter(z => z.need).length, done: 0, free: !!M.free };
+  const labHTML = (r, z) => {
+    if (!z.lab) return '';
+    let x = r[2], y = r[3];
+    if (r[5]) { const a = Math.PI * [0.82, 0.18, 0.7, 0.3, 0.6, 0.4][[125, 106, 87, 68, 49, 30].indexOf(r[5])]; x = 150 + r[5] * Math.cos(a); y = 252 - r[5] * Math.sin(a); }
+    if (M.dots) { const n = z.val, per = n <= 3 ? n : Math.ceil(n / 2), rows = Math.ceil(n / per), g = 6.2;
+      return `<g class="clab" id="cl${z.i}">${range(0, n - 1).map(k => `<circle cx="${(x + ((k % per) - (per - 1) / 2) * g).toFixed(1)}" cy="${(y - 2 + (Math.floor(k / per) - (rows - 1) / 2) * g).toFixed(1)}" r="2.4"/>`).join('')}</g>`; }
+    return `<text class="clab" id="cl${z.i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" data-w="${r[4]}">${esc(z.lab)}</text>`;
+  };
+  const svg = `<svg class="csvg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <g class="creg">${sc.r.map((r, i) => r[0].replace(/^<(\w+)/, `<$1 data-a="czone" data-x="${i}" id="cz${i}"${zones[i].pre ? ` style="fill:${CPAL[r[1]][0]}"` : ''}`)).join('')}</g>
+    <g class="cdeco">${sc.deco || ''}</g>
+    <g class="clabs">${sc.r.map((r, i) => labHTML(r, zones[i])).join('')}</g></svg>`;
+  const pal = M.free ? CFREE.map((h, i) => `<button class="btn cpal" data-a="cpick" data-x="${h}" style="--h:${h}"><span></span></button>`).join('')
+    : keep.slice().sort((a, b) => (typeof code[a] === 'number' && typeof code[b] === 'number') ? code[a] - code[b] : String(code[a]).localeCompare(String(code[b])))
+      .map(c => `<button class="btn cpal" data-a="cpick" data-x="${c}" style="--h:${CPAL[c][0]}"><span></span>${M.word ? '' : `<b class="${M.dots ? 'dots' : ''}">${esc(M.code ? M.code(code[c]) : M.dots ? '•'.repeat(code[c]) : String(code[c]))}</b>`}</button>`).join('');
+  setScreen('game', shell(`<div class="prompt">${M.free ? '🎨 Colorie comme tu veux !' : M.word ? '🎨 Lis la couleur, puis colorie' : '🎨 Colorie avec le code'}</div>
+    <div class="colz"><div class="cbox">${svg}</div>
+      <div class="cside"><div class="cpals ${M.free ? 'free' : ''}">${pal}</div>${M.free ? '<button class="btn okbtn cfin" data-a="cfin">✅ J\'ai fini</button>' : ''}</div></div>`));
+  // les étiquettes trop larges sont réduites pour tenir dans leur zone
+  document.querySelectorAll('.csvg text.clab').forEach(t => { const w = +t.dataset.w, b = t.getBBox().width; if (b > w) t.style.fontSize = Math.max(7, 13 * w / b).toFixed(1) + 'px'; });
+  say(q.say);
+}
+ACT.cpick = (x, el) => {
+  if (G.locked) return;
+  document.querySelectorAll('.cpal.on').forEach(b => b.classList.remove('on')); el.classList.add('on');
+  G.col.sel = x; sfx.click();
+  if (!G.col.free && CPAL[x]) say(CPAL[x][1]);
+};
+ACT.czone = (i, el) => {
+  if (G.locked) return;
+  const C = G.col, z = C.zones[+i];
+  if (!C.sel) { toast('Choisis d\'abord une couleur 🎨'); say('Choisis d\'abord une couleur en bas !'); return; }
+  if (C.free) { el.style.fill = C.sel; z.fill = C.sel; sfx.click(); return; }
+  if (!z.need) return;   // zone sans code : déjà coloriée
+  if (z.fill) return;
+  if (C.sel === z.need) {
+    z.fill = C.sel; el.style.fill = CPAL[C.sel][0]; el.classList.add('cok'); sfx.click();
+    const l = document.getElementById('cl' + z.i); if (l) l.classList.add('done');
+    C.done++;
+    if (C.done >= C.todo) { G.forceStars = G.errors <= 2 ? 3 : G.errors <= 5 ? 2 : 1; confetti(40); later(() => success(document.querySelector('.csvg'), 'Ton coloriage est magnifique !'), 400); }
+    return;
+  }
+  z.bad++;
+  fail(null); el.classList.remove('cbad'); void el.getBoundingClientRect(); el.classList.add('cbad');
+  if (z.bad >= 2) {   // deuxième erreur sur la même zone : Matsu explique
+    const M = CMODES[G.q.mode], v = z.val, cn = CPAL[z.need][1];
+    let h;
+    if (M.calc) h = `${cSpeak(z.lab)}, ça fait ${v}. Et ${v}, c'est ${cn} !`;
+    else if (M.word) h = M.sp(v, z.need) + ' !';
+    else h = `${M.sp(v)}. Regarde le code : c'est ${cn} !`;
+    later(() => say(h), 50);
+  }
+};
+ACT.cfin = () => {
+  if (G.locked) return;
+  const n = G.col.zones.filter(z => z.fill).length;
+  if (n < Math.ceil(G.col.zones.length / 2)) { toast('Colorie encore un peu 🖍️'); say('Colorie encore un peu le dessin !'); return; }
+  confetti(40); success(document.querySelector('.csvg'), 'Quel joli coloriage !');
+};
+
+WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color: '#ec407a', levels: [
+    { age: 3, title: 'Coloriage libre', k: 'colo-libre', type: 'color', n: 1, gen: () => qColor('libre', { easy: 1 }) },
+    { age: 3, title: 'Les points de 1 à 3', k: 'colo-pts3', type: 'color', n: 1, gen: () => qColor('points', { k: 3, easy: 1 }) },
+    { age: 3, title: 'Les chiffres de 1 à 3', k: 'colo-ch3', type: 'color', n: 1, gen: () => qColor('chiffres', { k: 3, easy: 1 }) },
+    { age: 3, title: 'Mon grand coloriage', k: 'colo-libre2', type: 'color', n: 1, gen: () => qColor('libre', {}) },
+    { age: 4, title: 'Les points de 1 à 5', k: 'colo-pts5', type: 'color', n: 1, gen: () => qColor('points', { k: 5 }) },
+    { age: 4, title: 'Les chiffres de 1 à 6', k: 'colo-ch6', type: 'color', n: 1, gen: () => qColor('chiffres', { k: 6 }) },
+    { age: 4, title: 'Les formes', k: 'colo-formes', type: 'color', n: 1, gen: () => qColor('formes', { k: 6 }) },
+    { age: 4, title: 'Les lettres A, B, C, D', k: 'colo-let4', type: 'color', n: 1, gen: () => qColor('lettres', { k: 4 }) },
+    { age: 4, title: 'Les lettres majuscules', k: 'colo-let7', type: 'color', n: 1, gen: () => qColor('lettres', { k: 7 }) },
+    { age: 5, title: 'Les lettres minuscules', k: 'colo-min', type: 'color', n: 1, gen: () => qColor('minuscules', { k: 6 }) },
+    { age: 5, title: 'Plus 1, moins 1', k: 'colo-p1', type: 'color', n: 1, gen: () => qColor('plus1', { k: 5 }) },
+    { age: 5, title: 'Additions jusqu\'à 5', k: 'colo-add5', type: 'color', n: 1, gen: () => qColor('add', { k: 4, min: 2, max: 5 }) },
+    { age: 5, title: 'Additions jusqu\'à 7', k: 'colo-add7', type: 'color', n: 1, gen: () => qColor('add', { k: 6, min: 2, max: 7 }) },
+    { age: 5, title: 'Les chiffres de 1 à 9', k: 'colo-ch9', type: 'color', n: 1, gen: () => qColor('chiffres', { k: 9 }) },
+    { age: 6, title: 'Additions jusqu\'à 10', k: 'colo-add10', type: 'color', n: 1, gen: () => qColor('add', { k: 7, min: 2, max: 10 }) },
+    { age: 6, title: 'Les doubles', k: 'colo-dbl', type: 'color', n: 1, gen: () => qColor('doubles', { k: 6 }) },
+    { age: 6, title: 'Soustractions jusqu\'à 10', k: 'colo-sub10', type: 'color', n: 1, gen: () => qColor('sub', { k: 7, min: 0, max: 10 }) },
+    { age: 6, title: 'Additions et soustractions', k: 'colo-as10', type: 'color', n: 1, gen: () => qColor('addsub', { k: 7, max: 10 }) },
+    { age: 6, title: 'Lire les couleurs', k: 'colo-mots', type: 'color', n: 1, gen: () => qColor('mots', { k: 9 }) },
+    { age: 7, title: 'Additions jusqu\'à 20', k: 'colo-add20', type: 'color', n: 1, gen: () => qColor('add', { k: 7, min: 8, max: 20 }) },
+    { age: 7, title: 'Soustractions jusqu\'à 20', k: 'colo-sub20', type: 'color', n: 1, gen: () => qColor('sub', { k: 7, min: 1, max: 20 }) },
+    { age: 7, title: 'Calculs avec les dizaines', k: 'colo-cent', type: 'color', n: 1, gen: () => qColor('cent', { k: 7 }) },
+    { age: 7, title: 'Les couleurs en anglais', k: 'colo-en', type: 'color', n: 1, gen: () => qColor('anglais', { k: 9 }) },
+    { age: 7, title: 'Tables de 2, 5 et 10', k: 'colo-mul2510', type: 'color', n: 1, gen: () => qColor('mul', { k: 7, t: [2, 5, 10] }) },
+    { age: 8, title: 'Tables de 2 à 5', k: 'colo-mul25', type: 'color', n: 1, gen: () => qColor('mul', { k: 7, t: [2, 3, 4, 5] }) },
+    { age: 8, title: 'Tables de 6 à 9', k: 'colo-mul69', type: 'color', n: 1, gen: () => qColor('mul', { k: 7, t: [6, 7, 8, 9] }) },
+    { age: 8, title: 'Les divisions', k: 'colo-div', type: 'color', n: 1, gen: () => qColor('div', { k: 7 }) },
+    { age: 8, title: 'Les nombres en lettres', k: 'colo-nbl', type: 'color', n: 1, gen: () => qColor('lettresnb', { k: 7 }) },
+    { age: 8, title: 'Le grand mélange', k: 'colo-mix', type: 'color', n: 1, gen: () => qColor('melange', { k: 8 }) },
+] });
+
 // Ordre de l'accueil : du plus important (bases de maternelle) au moins important
-const W_ORDER = ['chiffres', 'compter', 'lettres', 'ecriture', 'sons', 'mots', 'maths', 'couleurs', 'formes', 'espace', 'temps', 'corps', 'nature', 'anglais', 'musique', 'memoire', 'puzzles', 'evaluation', 'dessin'];
+const W_ORDER = ['chiffres', 'compter', 'lettres', 'ecriture', 'sons', 'mots', 'maths', 'couleurs', 'formes', 'espace', 'temps', 'corps', 'nature', 'anglais', 'musique', 'memoire', 'puzzles', 'coloriage', 'evaluation', 'dessin'];
 WORLDS.sort((a, b) => W_ORDER.indexOf(a.id) - W_ORDER.indexOf(b.id));
 WORLDS.find(w => w.id === 'memoire').color = '#d81b60';
 
@@ -3521,6 +3857,23 @@ const EXPLAIN = {
     [/Pareil/, 'Écoute les deux petites musiques : sont-elles pareilles ou différentes ?', '🎵 = 🎵 ?']],
   memoire: [[/./, 'Retourne deux cartes. Si elles vont ensemble, c\'est une paire et elles restent ouvertes ! Sinon, elles se referment : retiens bien où elles sont.', '🃏 + 🃏 = ✅']],
   puzzles: [[/./, 'Fais glisser chaque pièce à la bonne place pour reconstruire l\'image. Regarde les couleurs et les bords pour t\'aider !', '🧩 ➜ 🖼️']],
+  coloriage: [
+    [/libre|grand coloriage/, 'Choisis une couleur en touchant un rond de couleur, puis touche une partie du dessin pour la colorier. Tu peux changer de couleur quand tu veux ! Quand ton dessin est fini, appuie sur « J\'ai fini ».', '🎨 ➜ 👆 ➜ 🖼️'],
+    [/points/, 'Dans chaque partie du dessin, il y a des points. Compte-les ! Le code te dit quelle couleur va avec ce nombre de points. Choisis la couleur, puis touche la partie.', '••• = 🟠'],
+    [/chiffres/, 'Chaque partie du dessin a un chiffre. Dans le code, chaque chiffre a sa couleur. Choisis la couleur du chiffre, puis touche toutes les parties qui ont ce chiffre. À la fin, un joli dessin apparaît !', '2 = 🔴 · 3 = 🟠'],
+    [/formes/, 'Chaque partie du dessin a une forme : un rond, un triangle, un carré… Dans le code, chaque forme a sa couleur. Colorie les parties avec la bonne couleur !', '▲ = 🔵 · ● = 🔴'],
+    [/minuscules/, 'Dans le dessin, les lettres sont écrites en petit : ce sont les minuscules. Le code montre la grande lettre et la petite : le petit a va avec le grand A. Trouve la bonne couleur !', 'A a = 🔴'],
+    [/lettres/, 'Chaque partie du dessin a une lettre. Dans le code, chaque lettre a sa couleur. Choisis la couleur de la lettre, puis touche les parties qui ont cette lettre.', 'A = 🟢 · B = 🟡'],
+    [/Plus 1/, 'Un de plus, c\'est le nombre suivant ; un de moins, c\'est le nombre d\'avant. Calcule, puis regarde dans le code quelle couleur va avec le résultat !', '4 + 1 = 5 ➜ 🟢'],
+    [/Additions|doubles/, 'Dans chaque partie, il y a un calcul. Calcule-le dans ta tête ! Le résultat te dit la couleur : regarde le code. Par exemple 2 + 3 = 5, et le 5 c\'est vert.', '2 + 3 = <b>5</b> ➜ 🟢'],
+    [/Soustractions/, 'Dans chaque partie, il y a une soustraction : on enlève. Calcule le résultat, puis cherche sa couleur dans le code !', '7 − 3 = <b>4</b> ➜ 🟡'],
+    [/dizaines/, 'Ici on calcule avec des dizaines : 30 + 20, c\'est 3 dizaines et 2 dizaines, donc 5 dizaines = 50. Trouve le résultat, puis sa couleur !', '30 + 20 = <b>50</b> ➜ 🔵'],
+    [/Tables/, 'Dans chaque partie, il y a une multiplication. Récite ta table pour trouver le résultat, puis colorie avec la couleur du code !', '3 × 4 = <b>12</b> ➜ 🟣'],
+    [/divisions/, 'Diviser, c\'est partager en parts égales. 12 ÷ 3, c\'est 12 partagé en 3 : ça fait 4. Trouve le résultat et sa couleur !', '12 ÷ 3 = <b>4</b> ➜ 🟡'],
+    [/nombres en lettres/, 'Les nombres sont écrits en lettres. Lis le mot, trouve le nombre, puis cherche sa couleur dans le code !', 'quinze = <b>15</b> ➜ 🔴'],
+    [/mélange/, 'Toutes les opérations sont mélangées : plus, moins, fois et divisé. Regarde bien le signe avant de calculer !', '+ − × ÷'],
+    [/Lire les couleurs/, 'Dans chaque partie, le nom d\'une couleur est écrit. Lis le mot, puis colorie la partie avec cette couleur !', '« rouge » ➜ 🔴'],
+    [/anglais/, 'Le nom des couleurs est écrit en anglais. Red, c\'est rouge ; blue, c\'est bleu ; green, c\'est vert… Lis et colorie !', 'red ➜ 🔴 · blue ➜ 🔵']],
   evaluation: [[/./, 'Le bilan mélange des questions de toutes les matières. Une seule réponse par question : prends ton temps et réfléchis bien !', '📋 ✅']],
 };
 const EXPLAIN_CHECK = ['Le contrôle reprend les exercices d\'avant. Il faut trouver presque toutes les bonnes réponses du premier coup pour passer à la suite. Concentre-toi, tu vas y arriver !', '🏁 ✅✅✅✅✅ ➜ 🔓'];
@@ -3569,6 +3922,7 @@ function nextQ() {
   else if (q.type === 'puzzle') renderPuzzle();
   else if (q.type === 'trace') renderTrace();
   else if (q.type === 'memory') renderMemory();
+  else if (q.type === 'color') renderColor();
   else renderChoice();
 }
 function shell(inner) {

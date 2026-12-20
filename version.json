@@ -1,6 +1,6 @@
 {
- "version": "5.4.3",
- "code": 30,
- "notes": "Vous pouvez maintenant effacer vos commentaires dans Espace parents → Votre avis (bouton 🗑️).",
+ "version": "5.5",
+ "code": 31,
+ "notes": "Nouveau monde « Coloriages magiques » 🎨 : 10 dessins à colorier selon un code (points, chiffres, formes, lettres, additions, soustractions, tables, divisions, mots…) ou librement, de 3 à 8 ans.",
  "apk": "MatLearning.apk"
 }
