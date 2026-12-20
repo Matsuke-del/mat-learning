@@ -421,7 +421,7 @@ h1.title,.wtitle,.result h2{font-weight:700}
 .colz{flex:1;display:flex;align-items:center;justify-content:center;gap:3vmin;min-height:0;padding:0 3vmin 2vmin}
 .cbox{height:min(72vh,58vw);aspect-ratio:1;background:#fff;border-radius:3vmin;box-shadow:0 1vmin 3vmin #0002;overflow:hidden;flex:none}
 .csvg{width:100%;height:100%;display:block}
-.cbox.mgbox{aspect-ratio:auto;width:auto;height:auto;background:#fff;padding:1vmin}.mgcv{display:block;touch-action:none;cursor:pointer}.mgcv.cbad{animation:mgshake .4s}
+.cbox.mgbox{aspect-ratio:auto;width:auto;height:auto;background:#fff;padding:0;position:relative;touch-action:none}.mgcv{display:block;cursor:pointer;transform-origin:0 0}.mgzoom{position:absolute;right:1vmin;top:1vmin;display:flex;flex-direction:column;gap:1vmin;z-index:2}.mgzoom button{width:7vmin;height:7vmin;border-radius:50%;border:0;background:#fffc;box-shadow:0 .5vmin 1vmin #0003;font:700 4vmin Fredoka,sans-serif;color:#555;cursor:pointer;padding:0}.mgbox.cbad{animation:mgshake .4s}
 @keyframes mgshake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .csvg .creg>*{fill:#fff;stroke:#333;stroke-width:2.2;stroke-linejoin:round;transition:fill .25s;cursor:pointer}
 .csvg .creg>.cbad{animation:cbad .5s}
@@ -490,7 +490,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.8.1', APP_CODE = 35;
+const APP_VERSION = '5.9.1', APP_CODE = 39;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -3317,10 +3317,30 @@ function qMagic(id, free) {
   return { type: 'magic', key: 'mg-' + id, mid: id, free: !!free,
     say: free ? 'Choisis une couleur, puis touche le dessin pour le colorier !' : 'Fais chaque calcul, cherche le résultat dans le code, puis colorie la partie avec la bonne couleur !' };
 }
+// les nombres du code et les calculs, selon l'âge du niveau
+function mgCalc(age, cols) {
+  const k = cols.length, ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  let vals;
+  if (age <= 4) vals = shuffle([...Array(Math.max(k, age <= 3 ? 5 : 9)).keys()].map(i => i + 1)).slice(0, k);
+  else { const lo = age >= 8 ? 6 : age >= 7 ? 5 : 2, hi = age >= 8 ? 50 : age >= 7 ? 20 : age >= 6 ? 12 : 10, pool = [];
+    for (let v = lo; v <= hi; v++) if (age < 8 || [...Array(9).keys()].some(i => v % (i + 2) === 0 && v / (i + 2) <= 10)) pool.push(v);
+    vals = shuffle(pool).slice(0, k); }
+  const code = cols.map((c, i) => [vals[i], c]).sort((a, b) => a[0] - b[0]);
+  const expr = v => {
+    if (age <= 4) return { t: String(v), s: `Ici, c'est le ${v}` };
+    const opts = [];
+    if (v >= 2) { const a = ri(1, v - 1); opts.push({ t: `${a}+${v - a}`, s: `${a} plus ${v - a}, ça fait ${v}` }); }
+    if (age >= 6) { const b = ri(1, age >= 7 ? 9 : 5); opts.push({ t: `${v + b}−${b}`, s: `${v + b} moins ${b}, ça fait ${v}` }); }
+    if (age >= 8) { const ds = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter(d => v % d === 0 && v / d <= 10 && v / d >= 2);
+      if (ds.length) { const d = pick(ds); opts.push({ t: `${v / d}×${d}`, s: `${v / d} fois ${d}, ça fait ${v}` }, { t: `${v / d}×${d}`, s: `${v / d} fois ${d}, ça fait ${v}` }); } }
+    return pick(opts);
+  };
+  return { code, expr };
+}
 function renderMagic() {
   const q = G.q; G.mg = null;
   setScreen('game', shell(`<div class="prompt">${q.free ? '🎨 Colorie comme tu veux !' : '🎨 Calcule, puis colorie avec le code'}</div>
-    <div class="colz"><div class="cbox mgbox"><canvas class="mgcv"></canvas></div>
+    <div class="colz"><div class="cbox mgbox"><canvas class="mgcv"></canvas><div class="mgzoom"><button data-a="mgzoom" data-x="1">+</button><button data-a="mgzoom" data-x="-1">−</button><button data-a="mgzoom" data-x="0">⟲</button></div></div>
       <div class="cside"><div class="cpals ${q.free ? 'free' : ''}" id="mgpal"></div><button class="btn okbtn cfin" data-a="mgfin">✅ J'ai fini</button></div></div>`));
   say(q.say);
   loadMagic().then(() => { if (G.q === q) mgStart(q); }).catch(() => toast('Le dessin n\'a pas pu s\'ouvrir 😕'));
@@ -3330,26 +3350,82 @@ function mgStart(q) {
   const cv = document.querySelector('.mgcv'); if (!cv) return;
   cv.width = m.w; cv.height = m.h; mgSize();
   const cx = cv.getContext('2d', { willReadFrequently: true });
+  const age = (G.lv && G.lv.age) || 5, cols = [...new Set(m.parts.map(p => p[4]).filter(Boolean))];
+  const { code, expr } = mgCalc(age, shuffle(cols)), num = c => code.find(x => x[1] === c)[0];
+  const anc = q.free ? [] : m.parts.filter(p => p[4]).map(([x, y, z, fs, c]) => { const e = expr(num(c)); return { x, y, z, fs, c, t: e.t, s: e.s, ok: false, bad: 0 }; });
   const im = new Image(), mk = new Image(); let n = 0;
   const go = () => {
     if (++n < 2 || G.q !== q) return;
-    cx.drawImage(mk, 0, 0); const md = cx.getImageData(0, 0, m.w, m.h).data, open = new Uint8Array(m.w * m.h);
-    for (let i = 0; i < open.length; i++) open[i] = md[i * 4] > 127 ? 1 : 0;
-    cx.drawImage(im, 0, 0); const base = cx.getImageData(0, 0, m.w, m.h);
-    const lum = new Uint8Array(m.w * m.h); for (let i = 0; i < lum.length; i++) lum[i] = (base.data[i * 4] * 0.3 + base.data[i * 4 + 1] * 0.59 + base.data[i * 4 + 2] * 0.11) | 0;
-    G.mg = { m, cv, cx, open, lum, sel: null, free: q.free, anc: m.anc.map(a => ({ x: a[0], y: a[1], c: a[2], t: a[3], ok: false, bad: 0 })), painted: 0 };
-    cv.addEventListener('pointerdown', mgTap);
+    // carte des zones : chaque pixel porte le numéro de sa zone (rouge × 256 + vert)
+    cx.drawImage(mk, 0, 0); const md = cx.getImageData(0, 0, m.w, m.h).data, N = m.w * m.h, lab = new Int32Array(N);
+    let nz = 0; for (let i = 0; i < N; i++) { const z = md[i * 4] * 256 + md[i * 4 + 1]; lab[i] = z; if (z > nz) nz = z; }
+    const start = new Int32Array(nz + 2); for (let i = 0; i < N; i++) start[lab[i] + 1]++;
+    for (let z = 1; z <= nz + 1; z++) start[z] += start[z - 1];
+    const pos = start.slice(0, nz + 1), pix = new Int32Array(N); for (let i = 0; i < N; i++) pix[pos[lab[i]]++] = i;
+    cx.drawImage(im, 0, 0);
+    // l'appli écrit ses calculs dans chaque partie du dessin
+    if (!q.free) { cx.fillStyle = '#222'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      for (const a of anc) { const f = Math.max(12, Math.min(22, a.fs * 1.15)); cx.font = `700 ${f}px Fredoka, sans-serif`; cx.fillText(a.t, a.x, a.y + 1); } }
+    const base = cx.getImageData(0, 0, m.w, m.h);
+    const lum = new Uint8Array(N); for (let i = 0; i < N; i++) lum[i] = (base.data[i * 4] * 0.3 + base.data[i * 4 + 1] * 0.59 + base.data[i * 4 + 2] * 0.11) | 0;
+    G.mg = { m, cv, cx, lab, start, pix, lum, sel: null, free: q.free, anc, code, painted: 0 };
+    mgGestures(cv);
   };
   im.onload = mk.onload = go; im.src = m.img; mk.src = m.mask;
   const pal = q.free ? CFREE.map(h => `<button class="btn cpal" data-a="mgpick" data-x="${h}" style="--h:${h}"><span></span></button>`).join('')
-    : m.code.map(([v, c]) => `<button class="btn cpal" data-a="mgpick" data-x="${c}" style="--h:${MGCOL[c] || '#ccc'}"><span></span><b>${v}</b></button>`).join('');
+    : code.map(([v, c]) => `<button class="btn cpal" data-a="mgpick" data-x="${c}" style="--h:${MGCOL[c] || '#ccc'}"><span></span><b>${v}</b></button>`).join('');
   document.getElementById('mgpal').innerHTML = pal;
 }
 // taille du dessin à l'écran : le plus grand possible, sans le déformer
 function mgSize() {
   const cv = document.querySelector('.mgcv'); if (!cv) return;
   const portrait = innerHeight > innerWidth, wMax = portrait ? innerWidth * 0.92 : innerWidth * 0.66, hMax = portrait ? innerHeight * 0.5 : innerHeight * 0.74;
-  const k = Math.min(wMax / cv.width, hMax / cv.height); cv.style.width = Math.floor(cv.width * k) + 'px'; cv.style.height = Math.floor(cv.height * k) + 'px';
+  const k = Math.min(wMax / cv.width, hMax / cv.height), W = Math.floor(cv.width * k), H = Math.floor(cv.height * k);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  const box = cv.parentElement; box.style.width = W + 'px'; box.style.height = H + 'px';
+  if (G.mg) mgView(G.mg.zs || 1, G.mg.zx || 0, G.mg.zy || 0);
+}
+// ---- zoom : deux doigts (ou les boutons + et −) ; un doigt fait glisser le dessin quand il est agrandi ; une touche colorie
+function mgView(s, x, y) {
+  const g = G.mg; if (!g) return; const box = g.cv.parentElement, W = box.clientWidth, H = box.clientHeight;
+  s = Math.max(1, Math.min(5, s)); x = Math.min(0, Math.max(W - W * s, x)); y = Math.min(0, Math.max(H - H * s, y));
+  g.zs = s; g.zx = x; g.zy = y; g.cv.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+}
+function mgZoomAt(f, cx, cy) {   // agrandit de f autour du point (cx, cy) de la boîte
+  const g = G.mg; if (!g) return; const s = g.zs || 1, x = g.zx || 0, y = g.zy || 0, ns = Math.max(1, Math.min(5, s * f));
+  mgView(ns, cx - (cx - x) * ns / s, cy - (cy - y) * ns / s);
+}
+ACT.mgzoom = x => { const g = G.mg; if (!g) return; const b = g.cv.parentElement;
+  if (+x === 0) mgView(1, 0, 0); else mgZoomAt(+x > 0 ? 1.6 : 1 / 1.6, b.clientWidth / 2, b.clientHeight / 2); sfx.click(); };
+function mgGestures(cv) {
+  const box = cv.parentElement, P = new Map(); let pinch = null, moved = false, start = null;
+  const rel = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('.mgzoom')) return;
+    box.setPointerCapture && box.setPointerCapture(e.pointerId);
+    P.set(e.pointerId, rel(e));
+    if (P.size === 1) { moved = false; start = { p: rel(e), e: { clientX: e.clientX, clientY: e.clientY }, x: G.mg ? G.mg.zx || 0 : 0, y: G.mg ? G.mg.zy || 0 : 0 }; }
+    if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: G.mg.zs || 1, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], x: G.mg.zx || 0, y: G.mg.zy || 0 }; moved = true; }
+  });
+  box.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId) || !G.mg) return; P.set(e.pointerId, rel(e));
+    if (P.size >= 2 && pinch) {
+      const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const ns = Math.max(1, Math.min(5, pinch.s * d / pinch.d));
+      mgView(ns, m[0] - (pinch.m[0] - pinch.x) * ns / pinch.s, m[1] - (pinch.m[1] - pinch.y) * ns / pinch.s);
+    } else if (P.size === 1 && start) {
+      const p = rel(e), dx = p[0] - start.p[0], dy = p[1] - start.p[1];
+      if (Math.hypot(dx, dy) > 10) moved = true;
+      if (moved && (G.mg.zs || 1) > 1) mgView(G.mg.zs, start.x + dx, start.y + dy);
+    }
+  });
+  const up = e => {
+    if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
+    if (P.size < 2) pinch = null;
+    if (P.size === 0) { if (!moved && start) mgTap(start.e); start = null; }
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+  box.addEventListener('wheel', e => { e.preventDefault(); const p = rel(e); mgZoomAt(e.deltaY < 0 ? 1.25 : 0.8, p[0], p[1]); }, { passive: false });
 }
 addEventListener('resize', () => { if (G && G.q && G.q.type === 'magic') mgSize(); });
 ACT.mgpick = (x, el) => {
@@ -3361,45 +3437,28 @@ function mgTap(e) {
   const g = G.mg; if (!g || G.locked) return;
   if (!g.sel) { toast('Choisis d\'abord une couleur 🎨'); say('Choisis d\'abord une couleur !'); return; }
   const r = g.cv.getBoundingClientRect(), W = g.m.w, H = g.m.h;
-  let x = Math.floor((e.clientX - r.left) * W / r.width), y = Math.floor((e.clientY - r.top) * H / r.height), p = -1;
-  // le doigt est sur un trait : on prend la zone la plus proche
-  for (let d = 0; d <= 6 && p < 0; d++) for (let dy = -d; dy <= d && p < 0; dy++) for (let dx = -d; dx <= d; dx++) {
-    const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H && g.open[yy * W + xx]) { p = yy * W + xx; break; } }
-  if (p < 0) return;
-  // la zone touchée (les traits, un peu épaissis, font les bords)
-  const seen = new Uint8Array(W * H), reg = [p], st = [p]; seen[p] = 1;
-  while (st.length) { const i = st.pop(), ix = i % W;
-    if (ix > 0 && !seen[i - 1] && g.open[i - 1]) { seen[i - 1] = 1; reg.push(i - 1); st.push(i - 1); }
-    if (ix < W - 1 && !seen[i + 1] && g.open[i + 1]) { seen[i + 1] = 1; reg.push(i + 1); st.push(i + 1); }
-    if (i >= W && !seen[i - W] && g.open[i - W]) { seen[i - W] = 1; reg.push(i - W); st.push(i - W); }
-    if (i < W * (H - 1) && !seen[i + W] && g.open[i + W]) { seen[i + W] = 1; reg.push(i + W); st.push(i + W); } }
-  const hits = g.free ? [] : g.anc.filter(a => seen[a.y * W + a.x]);
+  const x = Math.min(W - 1, Math.max(0, Math.floor((e.clientX - r.left) * W / r.width))), y = Math.min(H - 1, Math.max(0, Math.floor((e.clientY - r.top) * H / r.height)));
+  const z = g.lab[y * W + x]; if (!z) return;
+  const hits = g.free ? [] : g.anc.filter(a => a.z === z);
   if (hits.some(a => a.ok)) return;   // zone déjà bien coloriée
   if (hits.length && hits.some(a => a.c !== g.sel)) {   // mauvaise couleur
     const a = hits.find(a => a.c !== g.sel); a.bad++; fail(null);
-    g.cv.classList.remove('cbad'); void g.cv.offsetWidth; g.cv.classList.add('cbad');
-    if (a.bad >= 2) { const [u, v] = a.t.split('+').map(Number), cd = g.m.code.find(c => c[1] === a.c);
-      later(() => say(`${u} plus ${v}, ça fait ${u + v}. Et ${cd ? cd[0] : u + v}, c'est ${a.c} !`), 50); }
+    const bx = g.cv.parentElement; bx.classList.remove('cbad'); void bx.offsetWidth; bx.classList.add('cbad');
+    if (a.bad >= 2) { const cd = g.code.find(c => c[1] === a.c); later(() => say(`${a.s}. Et ${cd[0]}, c'est ${a.c} !`), 50); }
     return;
   }
-  mgPaint(reg, seen, g.sel);
+  mgPaint(z, g.sel);
   hits.forEach(a => a.ok = true); g.painted++; sfx.click();
   if (!g.free && g.anc.length && g.anc.every(a => a.ok) && !g.allOk) {
     g.allOk = true; confetti(25); say('Bravo, tous les calculs sont justes ! Finis ton dessin, puis appuie sur « J\'ai fini ».');
   }
 }
-function mgPaint(reg, seen, key) {
+function mgPaint(z, key) {
   const g = G.mg, W = g.m.w, H = g.m.h, hex = MGCOL[key] || key;
   const R = parseInt(hex.slice(1, 3), 16), Gc = parseInt(hex.slice(3, 5), 16), B = parseInt(hex.slice(5, 7), 16);
   const img = g.cx.getImageData(0, 0, W, H), d = img.data;
-  const paint = i => { const k = g.lum[i] / 255, j = i * 4; d[j] = R * k; d[j + 1] = Gc * k; d[j + 2] = B * k; };
-  reg.forEach(paint);
-  // on colore aussi le petit liseré le long des traits (3 pixels), sans toucher aux traits noirs
-  let ring = reg;
-  for (let s = 0; s < 3; s++) { const nx = [];
-    ring.forEach(i => { const ix = i % W; for (const j of [ix > 0 ? i - 1 : -1, ix < W - 1 ? i + 1 : -1, i - W, i + W])
-      if (j >= 0 && j < W * H && !seen[j] && !g.open[j] && g.lum[j] >= 90) { seen[j] = 1; nx.push(j); paint(j); } });
-    ring = nx; }
+  // toute la zone, traits compris : les traits restent noirs, les bords et petits recoins prennent la couleur
+  for (let k = g.start[z]; k < g.start[z + 1]; k++) { const i = g.pix[k], f = g.lum[i] / 255, j = i * 4; d[j] = R * f; d[j + 1] = Gc * f; d[j + 2] = B * f; }
   g.cx.putImageData(img, 0, 0);
 }
 ACT.mgfin = () => {
@@ -3471,6 +3530,9 @@ WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color:
 // Ordre de l'accueil : du plus important (bases de maternelle) au moins important
 const W_ORDER = ['chiffres', 'compter', 'lettres', 'ecriture', 'sons', 'mots', 'maths', 'couleurs', 'formes', 'espace', 'temps', 'corps', 'nature', 'anglais', 'musique', 'memoire', 'puzzles', 'coloriage', 'evaluation', 'dessin'];
 WORLDS.sort((a, b) => W_ORDER.indexOf(a.id) - W_ORDER.indexOf(b.id));
+// Coloriages magiques mis de côté le temps de les peaufiner : passer à false pour les remettre
+const COLORIAGE_OFF = true;
+if (COLORIAGE_OFF) { const i = WORLDS.findIndex(w => w.id === 'coloriage'); if (i >= 0) WORLDS.splice(i, 1); }
 WORLDS.find(w => w.id === 'memoire').color = '#d81b60';
 
 /* =====================================================================
