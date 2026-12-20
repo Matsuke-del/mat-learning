@@ -149,6 +149,8 @@ textarea.inp{min-height:24vmin;font-size:4.6vmin;resize:vertical;display:block}
 .fbk .btn.sel{outline:.7vmin solid var(--c,#ff8a3d)}
 .fbl{font-size:3.4vmin;opacity:.85;border-left:.8vmin solid #ffcc80;padding-left:2vmin;margin:1.4vmin 0}
 .fbrep{margin:1.2vmin 0 0 1vmin;padding:1.4vmin 2vmin;background:#e8f5e9;border-radius:2vmin;border-left:.8vmin solid #66bb6a;opacity:1;color:#1b5e20}
+.fbl .fbdel{float:right;font-size:3.2vmin;padding:.6vmin 1.6vmin;margin:0 0 1vmin 2vmin;background:#fff;min-height:0}
+.fbl .fbdel.arm{background:#ef5350;color:#fff}
 .fbnew{display:inline-block;background:#ff5252;color:#fff;border-radius:2vmin;padding:.2vmin 1.4vmin;font-size:.85em}
 .fbre{font-size:3.4vmin;background:#fff3e0;border-radius:2vmin;padding:1vmin 2vmin;display:flex;align-items:center;gap:2vmin;justify-content:space-between}
 .inp{width:100%;font:inherit;font-size:6vmin;padding:2vmin 3vmin;border-radius:3vmin;border:.6vmin solid #ffcc80;outline:0;-webkit-user-select:text;user-select:text}
@@ -463,7 +465,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.4.2', APP_CODE = 29;
+const APP_VERSION = '5.4.3', APP_CODE = 30;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -4036,7 +4038,8 @@ ACT.feedback = () => {
       <input id="fbmail" class="inp" type="email" maxlength="80" placeholder="Pour recevoir aussi la réponse par e-mail" value="${esc(fb.mail)}" autocomplete="off">
       <p style="font-size:3.2vmin;opacity:.8">📨 Le message est envoyé directement par Mat Learning. Sans internet, il est gardé et envoyé automatiquement plus tard. Aucune information sur les enfants n'est jointe, seulement la version de l'appli et le type d'appareil.<br>💬 Matsuké peut vous répondre : la réponse apparaît ici, sous votre commentaire (et par e-mail si vous en avez laissé un).</p>
       <div class="prow"><button class="btn okbtn" data-a="fbSend" style="flex:1">📨 Envoyer mon avis</button></div>
-      ${mine.length ? `<h3>Mes derniers commentaires</h3>${mine.map(fbItem).join('')}` : ''}
+      ${mine.length ? `<div class="prow" style="justify-content:space-between;margin-top:2vmin"><h3 style="margin:0">Mes derniers commentaires</h3><button class="btn" data-a="fbDelAll">🗑️ Tout effacer</button></div>${mine.map(fbItem).join('')}
+      <p style="font-size:3vmin;opacity:.7">🗑️ Effacer un commentaire le retire de cet appareil (et l'annule s'il n'est pas encore parti). Un commentaire déjà envoyé reste dans la boîte mail de Matsuké.</p>` : ''}
     </div></div>`);
   fbMarkSeen();
 };
@@ -4154,7 +4157,8 @@ function fbItem(c) {
   const sv = c.id in fbSeenView ? fbSeenView[c.id] : (c.seen || 0);
   const reps = (c.replies || []).map((r, i) => `<div class="fbrep">${i >= sv ? '<b class="fbnew">Nouveau</b> ' : ''}💬 <b>Réponse de Matsuké</b> — ${esc(r.date || '')}<br>${esc(r.text)}</div>`).join('');
   const ref = /^[A-HJ-NP-Z2-9]{8}([A-HJ-NP-Z2-9]{4})?$/.test(c.id || '') ? ` — Réf. ${esc(c.id)}` : '';
-  return `<div class="fbl">${esc(c.date)} — ${esc(c.kind)} — ${st}${ref}${c.re ? ` — ↩️ réponse à ${esc(c.re)}` : ''}<br>${esc(c.text)}${reps}
+  const k = (db.feedback || []).indexOf(c);
+  return `<div class="fbl"><button class="btn fbdel" data-a="fbDel" data-x="${k}" title="Effacer">🗑️</button>${esc(c.date)} — ${esc(c.kind)} — ${st}${ref}${c.re ? ` — ↩️ réponse à ${esc(c.re)}` : ''}<br>${esc(c.text)}${reps}
     ${c.replies && c.replies.length ? `<div class="prow" style="margin-top:1vmin"><button class="btn" data-a="fbReply" data-x="${esc(c.id)}">↩️ Répondre à Matsuké</button></div>` : ''}</div>`;
 }
 let fbChecking = false;
@@ -4186,6 +4190,23 @@ setTimeout(() => fbCheckReplies(true), 7000);
 window.addEventListener('online', () => setTimeout(() => fbCheckReplies(false), 3000));
 ACT.fbReply = id => { fbRead(); fb.re = id; fb.kind = 'question'; ACT.feedback(); const t = document.getElementById('fbtext'); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); } };
 ACT.fbReCancel = () => { fbRead(); fb.re = ''; ACT.feedback(); };
+let fbDelArm = { k: null, t: 0 };
+function fbRemove(list) {
+  const ids = new Set(list.map(c => c.id).filter(Boolean));
+  db.feedback = (db.feedback || []).filter(c => !list.includes(c));
+  db.fbQueue = (db.fbQueue || []).filter(q => !ids.has(q.id));   // pas encore parti : on l'annule
+  save();
+}
+ACT.fbDel = (x, el) => {
+  const k = +x, c = (db.feedback || [])[k];
+  if (!c) return;
+  if (fbDelArm.k !== k || Date.now() - fbDelArm.t > 3000) { fbDelArm = { k, t: Date.now() }; el.textContent = 'Sûr ?'; el.classList.add('arm'); return; }
+  fbDelArm = { k: null, t: 0 }; fbRead(); fbRemove([c]); sfx.click(); toast('Commentaire effacé 🗑️'); ACT.feedback();
+};
+ACT.fbDelAll = (x, el) => {
+  if (fbDelArm.k !== 'all' || Date.now() - fbDelArm.t > 3000) { fbDelArm = { k: 'all', t: Date.now() }; el.textContent = 'Appuie encore pour tout effacer'; return; }
+  fbDelArm = { k: null, t: 0 }; fbRead(); fbRemove((db.feedback || []).slice()); sfx.click(); toast('Tous les commentaires sont effacés 🗑️'); ACT.feedback();
+};
 function fbMarkSeen() { let ch = false; for (const c of db.feedback || []) if ((c.replies || []).length > (c.seen || 0)) { c.seen = c.replies.length; ch = true; } if (ch) save(); }
 
 /* ---------- rotation de la tablette ---------- */

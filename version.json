@@ -1,6 +1,6 @@
 {
- "version": "5.4.2",
- "code": 29,
- "notes": "Les réponses de Matsuké à vos avis sont maintenant chiffrées : seul l'appareil qui a envoyé l'avis peut les lire.",
+ "version": "5.4.3",
+ "code": 30,
+ "notes": "Vous pouvez maintenant effacer vos commentaires dans Espace parents → Votre avis (bouton 🗑️).",
  "apk": "MatLearning.apk"
 }
