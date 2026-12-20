@@ -421,6 +421,8 @@ h1.title,.wtitle,.result h2{font-weight:700}
 .colz{flex:1;display:flex;align-items:center;justify-content:center;gap:3vmin;min-height:0;padding:0 3vmin 2vmin}
 .cbox{height:min(72vh,58vw);aspect-ratio:1;background:#fff;border-radius:3vmin;box-shadow:0 1vmin 3vmin #0002;overflow:hidden;flex:none}
 .csvg{width:100%;height:100%;display:block}
+.cbox.mgbox{aspect-ratio:auto;width:auto;height:auto;background:#fff;padding:1vmin}.mgcv{display:block;touch-action:none;cursor:pointer}.mgcv.cbad{animation:mgshake .4s}
+@keyframes mgshake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .csvg .creg>*{fill:#fff;stroke:#333;stroke-width:2.2;stroke-linejoin:round;transition:fill .25s;cursor:pointer}
 .csvg .creg>.cbad{animation:cbad .5s}
 @keyframes cbad{0%,100%{stroke:#333;stroke-width:2.2}30%,70%{stroke:#e53935;stroke-width:5}}
@@ -488,7 +490,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.7', APP_CODE = 33;
+const APP_VERSION = '5.8', APP_CODE = 34;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -3100,291 +3102,7 @@ const cCloud = (x, y, s = 1) => `<path d="M${x - 40 * s},${y + 14 * s} a${16 * s
 const cArc = (cx, cy, R, r) => `<path d="M${cx - R},${cy} A${R},${R} 0 0,1 ${cx + R},${cy} L${cx + r},${cy} A${r},${r} 0 0,0 ${cx - r},${cy} Z"/>`;
 const cRays = (cx, cy, r1, r2, n = 8) => range(0, n - 1).map(i => { const a = i * 2 * Math.PI / n + 0.3; return `<line x1="${(cx + r1 * Math.cos(a)).toFixed(1)}" y1="${(cy + r1 * Math.sin(a)).toFixed(1)}" x2="${(cx + r2 * Math.cos(a)).toFixed(1)}" y2="${(cy + r2 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
 // une zone = [forme SVG, couleur prévue, x et y de l'étiquette, largeur dispo pour l'étiquette]
-const SCENES = [
-  { id: 'glace', name: 'la glace', easy: 1, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 52, 40, 60],
-    [cStar(250, 58, 26, 11), 'jaune', 250, 61, 18],
-    [cStar(48, 245, 22, 10), 'jaune', 48, 248, 16],
-    ['<polygon points="106,168 194,168 150,290"/>', 'orange', 150, 203, 40],
-    ['<circle cx="118" cy="150" r="34"/>', 'rose', 106, 166, 30],
-    ['<circle cx="182" cy="150" r="34"/>', 'marron', 194, 166, 30],
-    ['<circle cx="150" cy="104" r="38"/>', 'vert', 150, 106, 50],
-    ['<circle cx="150" cy="56" r="14"/>', 'rouge', 150, 58, 20]],
-    deco: '<path d="M150,43 Q154,28 170,24" fill="none"/><path d="M128,216 L156,262 M172,216 L144,262" fill="none" stroke-width="1.5"/>' },
-  { id: 'maison', name: 'la maison', easy: 1, r: [
-    ['<rect x="0" y="0" width="300" height="222"/>', 'ciel', 262, 110, 50],
-    ['<rect x="0" y="218" width="300" height="82"/>', 'vert', 45, 268, 60],
-    ['<circle cx="48" cy="48" r="25"/>', 'jaune', 48, 50, 38],
-    [cCloud(225, 52, 1), 'gris', 228, 52, 40],
-    ['<rect x="173" y="78" width="22" height="50"/>', 'marron', 184, 98, 16],
-    ['<rect x="82" y="142" width="126" height="98"/>', 'orange', 106, 225, 26],
-    ['<polygon points="64,146 145,78 226,146"/>', 'rouge', 145, 124, 60],
-    ['<rect x="128" y="178" width="34" height="62" rx="3"/>', 'marron', 145, 212, 26],
-    ['<rect x="90" y="158" width="30" height="30"/>', 'bleu', 105, 174, 24],
-    ['<rect x="170" y="158" width="30" height="30"/>', 'bleu', 185, 174, 24],
-    ['<rect x="240" y="170" width="18" height="64"/>', 'marron', 249, 210, 14],
-    ['<circle cx="249" cy="150" r="32"/>', 'vert', 249, 146, 46],
-    ['<polygon points="134,240 156,240 178,300 112,300"/>', 'gris', 145, 278, 36]],
-    deco: '<g stroke-width="2.5">' + cRays(48, 48, 30, 42) + '</g><circle cx="156" cy="228" r="2.5" fill="#333"/><path d="M105,158 V188 M90,173 H120 M185,158 V188 M170,173 H200" fill="none" stroke-width="1.5"/>' },
-  { id: 'arcenciel', name: 'l\'arc-en-ciel', easy: 1, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 52, 100, 50],
-    ['<circle cx="262" cy="42" r="24"/>', 'jaune', 262, 44, 36],
-    [cArc(150, 252, 135, 116), 'rouge', 0, 0, 22, 125],
-    [cArc(150, 252, 116, 97), 'orange', 0, 0, 22, 106],
-    [cArc(150, 252, 97, 78), 'jaune', 0, 0, 22, 87],
-    [cArc(150, 252, 78, 59), 'vert', 0, 0, 22, 68],
-    [cArc(150, 252, 59, 40), 'bleu', 0, 0, 22, 49],
-    [cArc(150, 252, 40, 21), 'violet', 0, 0, 20, 30],
-    ['<rect x="0" y="252" width="300" height="48"/>', 'vert', 150, 280, 60],
-    [cCloud(38, 246, 1.05), 'gris', 36, 244, 40],
-    [cCloud(266, 246, 1.05), 'gris', 264, 244, 40]],
-    deco: '<g stroke-width="2.5">' + cRays(262, 42, 29, 40) + '</g>' },
-  { id: 'ballons', name: 'les ballons', easy: 1, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 40, 270, 50],
-    ['<ellipse cx="85" cy="95" rx="40" ry="50"/>', 'rouge', 85, 95, 46],
-    ['<ellipse cx="215" cy="95" rx="40" ry="50"/>', 'bleu', 215, 95, 46],
-    ['<ellipse cx="150" cy="70" rx="42" ry="52"/>', 'jaune', 150, 70, 48],
-    ['<ellipse cx="150" cy="168" rx="34" ry="42"/>', 'vert', 150, 165, 40],
-    [cCloud(250, 250, 1.1), 'gris', 248, 248, 44],
-    ['<polygon points="118,300 182,300 168,262 132,262"/>', 'orange', 150, 284, 40]],
-    deco: '<path d="M85,145 Q95,200 140,262 M215,145 Q205,200 160,262 M150,210 Q146,240 150,262" fill="none"/><path d="M78,148 L92,148 L85,140 Z M208,148 L222,148 L215,140 Z M143,216 L157,216 L150,208 Z" fill="#555"/>' },
-  { id: 'poisson', name: 'le poisson', r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 40, 40, 50],
-    ['<path d="M0,250 Q75,232 150,250 T300,248 V300 H0 Z"/>', 'jaune', 160, 282, 60],
-    ['<path d="M22,258 C10,222 42,200 28,166 C22,146 48,134 54,150 C64,178 44,200 60,258 Z"/>', 'vert', 42, 226, 22],
-    ['<path d="M254,258 C244,226 276,204 262,176 C256,158 280,148 286,162 C298,188 276,206 292,258 Z"/>', 'vert', 274, 230, 22],
-    ['<ellipse cx="228" cy="262" rx="34" ry="20"/>', 'gris', 228, 266, 40],
-    [cStar(95, 266, 22, 10), 'rose', 95, 269, 16],
-    ['<path d="M98,104 Q140,28 184,100 Z"/>', 'rouge', 141, 76, 30],
-    ['<polygon points="76,140 26,100 34,140 26,180"/>', 'rouge', 44, 140, 22],
-    ['<ellipse cx="140" cy="140" rx="74" ry="50"/>', 'orange', 158, 165, 40],
-    ['<path d="M104,99 Q116,140 104,181 L126,189 Q138,140 126,91 Z"/>', 'jaune', 117, 142, 20],
-    ['<circle cx="228" cy="88" r="14"/>', 'ciel', 228, 90, 20],
-    ['<circle cx="252" cy="50" r="11"/>', 'ciel', 252, 52, 16]],
-    deco: '<circle cx="182" cy="124" r="11" fill="#fff"/><circle cx="185" cy="124" r="5" fill="#222"/><path d="M200,152 Q207,156 212,150" fill="none"/>' },
-  { id: 'bateau', name: 'le bateau', r: [
-    ['<rect x="0" y="0" width="300" height="200"/>', 'ciel', 40, 120, 50],
-    ['<circle cx="256" cy="46" r="24"/>', 'jaune', 256, 48, 36],
-    [cCloud(72, 52, 1), 'gris', 74, 52, 40],
-    ['<path d="M0,190 Q37,178 75,190 T150,190 T225,190 T300,190 V300 H0 Z"/>', 'bleu', 52, 272, 60],
-    ['<polygon points="156,62 156,188 230,188"/>', 'jaune', 176, 160, 30],
-    ['<polygon points="144,80 144,188 86,188"/>', 'orange', 124, 166, 26],
-    ['<polygon points="152,26 152,58 190,42"/>', 'violet', 164, 43, 18],
-    ['<path d="M66,196 L234,196 L208,246 L92,246 Z"/>', 'rouge', 150, 228, 50],
-    ['<ellipse cx="236" cy="268" rx="26" ry="13"/>', 'orange', 238, 270, 26],
-    ['<polygon points="258,268 276,256 276,280"/>', 'rose', 270, 268, 10]],
-    deco: '<rect x="147" y="26" width="6" height="170" fill="#8d6e63"/><circle cx="110" cy="214" r="6" fill="#fff"/><circle cx="190" cy="214" r="6" fill="#fff"/><circle cx="217" cy="265" r="2.5" fill="#222"/><g stroke-width="2.5">' + cRays(256, 46, 29, 40) + '</g><path d="M200,90 q8,-8 16,0 q8,-8 16,0 M40,140 q6,-6 12,0 q6,-6 12,0" fill="none"/>' },
-  { id: 'papillon', name: 'le papillon', r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 150, 22, 50],
-    ['<rect x="0" y="250" width="300" height="50"/>', 'vert', 150, 280, 60],
-    ['<ellipse cx="96" cy="104" rx="58" ry="44" transform="rotate(-25 96 104)"/>', 'violet', 116, 92, 30],
-    ['<ellipse cx="204" cy="104" rx="58" ry="44" transform="rotate(25 204 104)"/>', 'violet', 184, 92, 30],
-    ['<ellipse cx="110" cy="186" rx="40" ry="32" transform="rotate(20 110 186)"/>', 'rose', 116, 172, 26],
-    ['<ellipse cx="190" cy="186" rx="40" ry="32" transform="rotate(-20 190 186)"/>', 'rose', 184, 172, 26],
-    ['<circle cx="74" cy="116" r="17"/>', 'jaune', 74, 118, 26],
-    ['<circle cx="226" cy="116" r="17"/>', 'jaune', 226, 118, 26],
-    ['<circle cx="100" cy="200" r="12"/>', 'orange', 100, 202, 18],
-    ['<circle cx="200" cy="200" r="12"/>', 'orange', 200, 202, 18],
-    ['<ellipse cx="150" cy="158" rx="12" ry="66"/>', 'marron', 150, 170, 16],
-    ['<circle cx="150" cy="82" r="15"/>', 'marron', 150, 84, 20],
-    [cFlower(42, 256, 26, 6), 'rouge', 42, 236, 16],
-    ['<circle cx="42" cy="256" r="11"/>', 'jaune', 42, 258, 16],
-    [cFlower(258, 256, 26, 6), 'orange', 258, 236, 16],
-    ['<circle cx="258" cy="256" r="11"/>', 'jaune', 258, 258, 16]],
-    deco: '<path d="M144,70 Q130,40 112,34 M156,70 Q170,40 188,34" fill="none"/><circle cx="112" cy="34" r="4" fill="#333"/><circle cx="188" cy="34" r="4" fill="#333"/>' },
-  { id: 'fusee', name: 'la fusée', r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 40, 160, 50],
-    ['<circle cx="62" cy="64" r="27"/>', 'jaune', 62, 66, 36],
-    ['<circle cx="238" cy="232" r="38"/>', 'orange', 228, 244, 40],
-    [cStar(250, 52, 23, 10), 'jaune', 250, 55, 17],
-    [cStar(46, 236, 21, 9), 'jaune', 46, 239, 15],
-    [cStar(268, 140, 17, 8), 'jaune', 268, 143, 12],
-    ['<path d="M122,160 L70,238 L124,216 Z"/>', 'violet', 106, 212, 18],
-    ['<path d="M178,160 L230,238 L176,216 Z"/>', 'violet', 194, 212, 18],
-    ['<path d="M126,212 Q150,290 174,212 Z"/>', 'orange', 150, 236, 24],
-    ['<path d="M150,40 C186,76 190,150 182,214 L118,214 C110,150 114,76 150,40 Z"/>', 'gris', 150, 190, 40],
-    ['<path d="M150,40 C168,58 177,80 181,100 L119,100 C123,80 132,58 150,40 Z"/>', 'rouge', 150, 80, 30],
-    ['<circle cx="150" cy="140" r="18"/>', 'ciel', 150, 142, 26]],
-    deco: '<circle cx="220" cy="220" r="6" fill="none"/><circle cx="252" cy="248" r="8" fill="none"/><circle cx="30" cy="30" r="2" fill="#fff" stroke="none"/><circle cx="200" cy="20" r="2" fill="#fff" stroke="none"/><circle cx="110" cy="270" r="2" fill="#fff" stroke="none"/>' },
-  { id: 'tortue', name: 'la tortue', r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 150, 30, 50],
-    ['<circle cx="262" cy="44" r="22"/>', 'jaune', 262, 46, 32],
-    [cCloud(70, 56, 0.95), 'gris', 72, 56, 40],
-    ['<path d="M0,226 Q150,206 300,226 V300 H0 Z"/>', 'jaune', 160, 280, 60],
-    ['<ellipse cx="98" cy="222" rx="15" ry="20"/>', 'vert', 98, 232, 18],
-    ['<ellipse cx="134" cy="230" rx="15" ry="20"/>', 'vert', 134, 240, 18],
-    ['<ellipse cx="190" cy="230" rx="15" ry="20"/>', 'vert', 190, 240, 18],
-    ['<ellipse cx="226" cy="222" rx="15" ry="20"/>', 'vert', 226, 232, 18],
-    ['<polygon points="74,194 34,214 78,214"/>', 'vert', 60, 208, 14],
-    ['<circle cx="264" cy="160" r="25"/>', 'vert', 264, 176, 20],
-    ['<path d="M66,210 A96,90 0 0,1 258,210 Z"/>', 'marron', 162, 200, 30],
-    ['<polygon points="162,112 188,126 188,156 162,170 136,156 136,126"/>', 'orange', 162, 143, 34],
-    ['<polygon points="104,152 126,164 126,190 104,202 84,190 84,164"/>', 'orange', 105, 180, 30],
-    ['<polygon points="220,152 240,164 240,190 220,202 198,190 198,164"/>', 'orange', 219, 180, 30],
-    [cFlower(36, 262, 18, 5), 'rose', 36, 262, 14]],
-    deco: '<g stroke-width="2.5">' + cRays(262, 44, 27, 37) + '</g><circle cx="272" cy="152" r="4" fill="#222"/><path d="M278,164 Q284,166 287,161" fill="none"/>' },
-  { id: 'chat', name: 'le chat', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 230, 120, 40],
-    ['<circle cx="44" cy="44" r="25"/>', 'jaune', 44, 46, 38],
-    [cCloud(150, 44, 0.9), 'gris', 152, 44, 40],
-    ['<ellipse cx="236" cy="48" rx="16" ry="12"/>', 'violet', 234, 50, 16],
-    ['<ellipse cx="270" cy="48" rx="16" ry="12"/>', 'violet', 272, 50, 16],
-    ['<ellipse cx="240" cy="72" rx="11" ry="9"/>', 'rose', 239, 74, 12],
-    ['<ellipse cx="266" cy="72" rx="11" ry="9"/>', 'rose', 267, 74, 12],
-    ['<path d="M0,170 Q20,140 45,160 Q60,130 85,158 Q100,150 105,175 L105,240 L0,240 Z"/>', 'vert', 30, 180, 30],
-    ['<path d="M300,170 Q280,140 255,160 Q240,130 215,158 Q200,150 195,175 L195,240 L300,240 Z"/>', 'vert', 270, 180, 30],
-    ['<path d="M12,200 L12,250 L40,250 L40,200 L26,186 Z"/>', 'marron', 26, 226, 22],
-    ['<path d="M54,200 L54,250 L82,250 L82,200 L68,186 Z"/>', 'marron', 68, 226, 22],
-    ['<path d="M218,200 L218,250 L246,250 L246,200 L232,186 Z"/>', 'marron', 232, 226, 22],
-    ['<path d="M260,200 L260,250 L288,250 L288,200 L274,186 Z"/>', 'marron', 274, 226, 22],
-    ['<rect x="0" y="246" width="300" height="54"/>', 'vert', 150, 288, 30],
-    ['<path d="M190,262 C246,266 262,206 240,184 C232,176 220,182 226,194 C238,218 226,244 190,244 Z"/>', 'orange', 238, 216, 14],
-    ['<ellipse cx="150" cy="248" rx="50" ry="50"/>', 'orange', 116, 240, 18],
-    ['<ellipse cx="150" cy="254" rx="25" ry="34"/>', 'jaune', 150, 250, 30],
-    ['<ellipse cx="126" cy="290" rx="16" ry="10"/>', 'jaune', 126, 291, 18],
-    ['<ellipse cx="174" cy="290" rx="16" ry="10"/>', 'jaune', 174, 291, 18],
-    ['<path d="M106,140 L96,78 L144,110 Z"/>', 'orange', 112, 106, 16],
-    ['<path d="M194,140 L204,78 L156,110 Z"/>', 'orange', 188, 106, 16],
-    ['<circle cx="150" cy="152" r="52"/>', 'orange', 150, 122, 40],
-    ['<circle cx="121" cy="176" r="12"/>', 'rose', 121, 178, 20],
-    ['<circle cx="179" cy="176" r="12"/>', 'rose', 179, 178, 20],
-    ['<rect x="112" y="196" width="76" height="13" rx="6"/>', 'rouge', 132, 203, 20],
-    ['<circle cx="150" cy="214" r="9"/>', 'jaune', 150, 215, 12]],
-    deco: '<g stroke-width="2.5">' + cRays(44, 44, 30, 41) + '</g><path d="M110,118 L104,90 L130,108 Z M190,118 L196,90 L170,108 Z" fill="#f8bbd0" stroke-width="1.5"/><circle cx="130" cy="148" r="8" fill="#222"/><circle cx="170" cy="148" r="8" fill="#222"/><circle cx="132" cy="145" r="2.5" fill="#fff" stroke="none"/><circle cx="172" cy="145" r="2.5" fill="#fff" stroke="none"/><path d="M144,162 L156,162 L150,169 Z" fill="#f06292"/><path d="M150,169 Q150,178 140,178 M150,169 Q150,178 160,178 M78,158 L106,163 M78,172 L106,170 M222,158 L194,163 M222,172 L194,170" fill="none" stroke-width="1.5"/><path d="M253,44 V78" fill="none" stroke-width="5"/><path d="M250,40 Q244,26 238,24 M256,40 Q262,26 268,24" fill="none" stroke-width="1.5"/>' },
-  { id: 'chateau', name: 'le château', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 276, 84, 30],
-    ['<circle cx="34" cy="34" r="20"/>', 'jaune', 34, 36, 30],
-    [cCloud(112, 38, 0.55), 'gris', 112, 36, 26],
-    ['<rect x="0" y="240" width="300" height="60"/>', 'vert', 42, 288, 40],
-    ['<path d="M0,256 Q150,244 300,256 V276 Q150,264 0,276 Z"/>', 'bleu', 98, 262, 30],
-    ['<rect x="126" y="246" width="48" height="32"/>', 'marron', 150, 266, 36],
-    ['<rect x="122" y="84" width="56" height="70"/>', 'violet', 150, 140, 30],
-    ['<rect x="38" y="112" width="54" height="138"/>', 'rose', 65, 232, 34],
-    ['<rect x="208" y="112" width="54" height="138"/>', 'rose', 235, 232, 34],
-    ['<path d="M92,250 V140 H104 V152 H118 V140 H132 V152 H146 V140 H154 V152 H168 V140 H182 V152 H196 V140 H208 V250 Z"/>', 'gris', 108, 200, 26],
-    ['<polygon points="30,114 100,114 65,56"/>', 'bleu', 65, 98, 30],
-    ['<polygon points="200,114 270,114 235,56"/>', 'bleu', 235, 98, 30],
-    ['<polygon points="114,86 186,86 150,24"/>', 'rouge', 150, 70, 34],
-    ['<polygon points="66,30 88,38 66,46"/>', 'jaune', 73, 38, 12],
-    ['<polygon points="236,30 258,38 236,46"/>', 'jaune', 243, 38, 12],
-    ['<polygon points="151,2 174,10 151,18"/>', 'orange', 158, 10, 12],
-    ['<path d="M128,250 V218 A22,22 0 0,1 172,218 V250 Z"/>', 'marron', 150, 232, 30],
-    ['<path d="M56,168 V150 A9,9 0 0,1 74,150 V168 Z"/>', 'jaune', 65, 159, 14],
-    ['<path d="M56,206 V188 A9,9 0 0,1 74,188 V206 Z"/>', 'jaune', 65, 197, 14],
-    ['<path d="M226,168 V150 A9,9 0 0,1 244,150 V168 Z"/>', 'jaune', 235, 159, 14],
-    ['<path d="M226,206 V188 A9,9 0 0,1 244,188 V206 Z"/>', 'jaune', 235, 197, 14],
-    ['<circle cx="150" cy="108" r="12"/>', 'jaune', 150, 110, 18],
-    ['<circle cx="190" cy="186" r="11"/>', 'jaune', 190, 188, 16],
-    [cCloud(34, 262, 0.62), 'vert', 30, 256, 24],
-    [cCloud(270, 262, 0.62), 'vert', 268, 256, 24]],
-    deco: '<g stroke-width="2.5">' + cRays(34, 34, 25, 34) + '</g><path d="M65,30 V56 M235,30 V56 M151,2 V24" fill="none"/><circle cx="162" cy="238" r="2.5" fill="#333"/><circle cx="138" cy="238" r="2.5" fill="#333"/>' },
-  { id: 'train', name: 'le train', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 120, 30, 40],
-    ['<circle cx="270" cy="34" r="20"/>', 'jaune', 270, 36, 30],
-    [cCloud(206, 46, 0.7), 'gris', 206, 44, 30],
-    ['<polygon points="-40,214 40,66 120,214"/>', 'vert', 40, 96, 20],
-    ['<polygon points="140,214 215,58 290,214"/>', 'vert', 215, 100, 24],
-    ['<rect x="0" y="214" width="300" height="86"/>', 'jaune', 150, 262, 60],
-    [cCloud(152, 98, 0.42), 'gris', 152, 94, 22],
-    [cCloud(124, 68, 0.5), 'gris', 124, 64, 26],
-    [cCloud(86, 40, 0.58), 'gris', 86, 36, 30],
-    ['<rect x="140" y="116" width="18" height="32"/>', 'marron', 149, 134, 14],
-    ['<rect x="88" y="144" width="80" height="48" rx="6"/>', 'bleu', 108, 176, 26],
-    ['<rect x="36" y="118" width="56" height="74"/>', 'rouge', 64, 176, 30],
-    ['<rect x="30" y="108" width="68" height="13" rx="4"/>', 'marron', 64, 114, 30],
-    ['<rect x="50" y="130" width="28" height="26"/>', 'ciel', 64, 143, 22],
-    ['<circle cx="62" cy="202" r="15"/>', 'violet', 62, 203, 22],
-    ['<circle cx="108" cy="204" r="13"/>', 'violet', 108, 205, 20],
-    ['<circle cx="148" cy="204" r="13"/>', 'violet', 148, 205, 20],
-    ['<rect x="182" y="146" width="64" height="46"/>', 'orange', 214, 176, 40],
-    ['<rect x="186" y="122" width="26" height="24"/>', 'jaune', 199, 134, 20],
-    ['<rect x="216" y="116" width="26" height="30"/>', 'vert', 229, 131, 20],
-    ['<circle cx="198" cy="204" r="12"/>', 'violet', 198, 205, 18],
-    ['<circle cx="230" cy="204" r="12"/>', 'violet', 230, 205, 18],
-    ['<rect x="254" y="146" width="60" height="46"/>', 'rose', 276, 176, 30],
-    ['<circle cx="270" cy="204" r="12"/>', 'violet', 270, 205, 18]],
-    deco: '<g stroke-width="2.5">' + cRays(270, 34, 25, 34) + '</g><path d="M0,218 H300 M0,226 H300" fill="none"/><path d="M14,218 V226 M44,218 V226 M74,218 V226 M104,218 V226 M134,218 V226 M164,218 V226 M194,218 V226 M224,218 V226 M254,218 V226 M284,218 V226 M168,176 H182 M246,176 H254" fill="none" stroke-width="2"/>' },
-  { id: 'hibou', name: 'le hibou', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 40, 120, 40],
-    ['<circle cx="240" cy="62" r="34"/>', 'jaune', 236, 70, 36],
-    [cCloud(262, 98, 0.6), 'gris', 262, 94, 26],
-    [cStar(40, 40, 18, 8), 'jaune', 40, 43, 13],
-    [cStar(120, 24, 14, 6), 'jaune', 120, 27, 10],
-    [cStar(268, 168, 15, 7), 'jaune', 268, 171, 11],
-    ['<polygon points="92,98 86,52 120,82"/>', 'orange', 98, 80, 12],
-    ['<polygon points="188,98 194,52 160,82"/>', 'orange', 182, 80, 12],
-    ['<ellipse cx="140" cy="160" rx="62" ry="74"/>', 'orange', 140, 104, 34],
-    ['<ellipse cx="140" cy="186" rx="38" ry="46"/>', 'jaune', 140, 222, 34],
-    ['<ellipse cx="86" cy="174" rx="20" ry="46" transform="rotate(14 86 174)"/>', 'marron', 84, 180, 20],
-    ['<ellipse cx="194" cy="174" rx="20" ry="46" transform="rotate(-14 194 174)"/>', 'marron', 196, 180, 20],
-    ['<circle cx="116" cy="134" r="23"/>', 'ciel', 104, 120, 12],
-    ['<circle cx="164" cy="134" r="23"/>', 'ciel', 176, 120, 12],
-    ['<polygon points="132,152 148,152 140,168"/>', 'rouge', 140, 157, 10],
-    ['<path d="M0,240 Q150,214 300,228 L300,246 Q150,232 0,258 Z"/>', 'marron', 40, 246, 30],
-    ['<ellipse cx="250" cy="216" rx="24" ry="11" transform="rotate(-20 250 216)"/>', 'vert', 250, 216, 26],
-    ['<ellipse cx="34" cy="226" rx="24" ry="11" transform="rotate(20 34 226)"/>', 'vert', 34, 226, 26],
-    ['<ellipse cx="210" cy="250" rx="22" ry="10" transform="rotate(25 210 250)"/>', 'vert', 210, 250, 24]],
-    deco: '<circle cx="116" cy="134" r="10" fill="#fff"/><circle cx="164" cy="134" r="10" fill="#fff"/><circle cx="118" cy="134" r="6" fill="#222"/><circle cx="162" cy="134" r="6" fill="#222"/><path d="M122,176 q6,6 12,0 q6,6 12,0 M116,192 q6,6 12,0 q6,6 12,0 q6,6 12,0 M122,208 q6,6 12,0 q6,6 12,0" fill="none" stroke-width="1.5"/><path d="M118,232 l-4,8 M124,232 v9 M130,232 l4,8 M150,232 l-4,8 M156,232 v9 M162,232 l4,8" fill="none" stroke="#e65100" stroke-width="2.5"/>' },
-  { id: 'fondmarin', name: 'le fond de la mer', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 150, 20, 40],
-    ['<path d="M0,246 Q80,228 160,244 T300,240 V300 H0 Z"/>', 'jaune', 150, 286, 60],
-    ['<path d="M18,250 C8,214 36,196 24,162 C20,148 40,140 44,152 C52,178 34,198 48,250 Z"/>', 'vert', 32, 214, 18],
-    ['<path d="M270,246 C260,214 288,198 276,168 C272,154 292,148 296,160 C304,184 286,200 298,246 Z"/>', 'vert', 284, 214, 16],
-    ['<path d="M96,250 C88,226 104,214 98,196 C96,186 108,182 110,190 C114,206 104,222 112,250 Z"/>', 'vert', 104, 232, 12],
-    ['<path d="M200,246 L196,210 L182,196 L188,190 L200,202 L202,180 L210,180 L210,204 L224,190 L230,196 L214,212 L212,246 Z"/>', 'rose', 206, 226, 14],
-    ['<path d="M56,250 L52,222 L42,212 L48,206 L56,214 L58,198 L66,198 L66,216 L76,208 L80,214 L70,224 L68,250 Z"/>', 'orange', 61, 236, 12],
-    ['<ellipse cx="250" cy="256" rx="28" ry="16"/>', 'gris', 250, 258, 34],
-    ['<ellipse cx="140" cy="262" rx="20" ry="11"/>', 'gris', 140, 263, 26],
-    [cStar(176, 270, 17, 7), 'orange', 176, 272, 12],
-    [cFlower(24, 274, 14, 5), 'rose', 24, 274, 12],
-    ['<polygon points="58,96 30,76 30,116"/>', 'orange', 40, 96, 14],
-    ['<ellipse cx="90" cy="96" rx="38" ry="24"/>', 'orange', 98, 106, 22],
-    ['<polygon points="250,70 278,50 278,90"/>', 'violet', 266, 70, 12],
-    ['<ellipse cx="216" cy="70" rx="36" ry="22"/>', 'violet', 222, 74, 26],
-    ['<polygon points="180,150 202,136 202,164"/>', 'rouge', 194, 150, 10],
-    ['<ellipse cx="156" cy="150" rx="28" ry="17"/>', 'jaune', 160, 154, 22],
-    ['<ellipse cx="150" cy="214" rx="24" ry="14"/>', 'rouge', 150, 218, 26],
-    ['<circle cx="118" cy="200" r="10"/>', 'rouge', 118, 202, 14],
-    ['<circle cx="182" cy="200" r="10"/>', 'rouge', 182, 202, 14],
-    ['<circle cx="132" cy="48" r="11"/>', 'ciel', 132, 50, 16],
-    ['<circle cx="150" cy="78" r="8"/>', 'ciel', 150, 80, 12],
-    ['<circle cx="40" cy="160" r="10"/>', 'ciel', 40, 162, 14]],
-    deco: '<circle cx="110" cy="90" r="4" fill="#222"/><circle cx="238" cy="64" r="4" fill="#222"/><circle cx="170" cy="146" r="3" fill="#222"/><circle cx="142" cy="208" r="2.5" fill="#222"/><circle cx="158" cy="208" r="2.5" fill="#222"/><path d="M130,222 l-10,10 M136,226 l-6,10 M170,222 l10,10 M164,226 l6,10" fill="none" stroke-width="2"/><path d="M80,74 Q88,96 80,118" fill="none" stroke-width="2"/>' },
-  { id: 'paon', name: 'le paon', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 26, 26, 30],
-    ['<rect x="0" y="252" width="300" height="48"/>', 'vert', 150, 282, 60],
-  ].concat(...range(0, 8).map(i => { const a = Math.PI * (1.08 + i * 0.105), cx = 150 + 84 * Math.cos(a), cy = 212 + 84 * Math.sin(a), ex = 150 + 118 * Math.cos(a), ey = 212 + 118 * Math.sin(a), lx = 150 + 93 * Math.cos(a), ly = 212 + 93 * Math.sin(a), deg = (a * 180 / Math.PI + 90).toFixed(1);
-    return [[`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="16" ry="58" transform="rotate(${deg} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, i % 2 ? 'vert' : 'jaune', lx, ly, 18],
-      [`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="12"/>`, i % 2 ? 'bleu' : 'violet', ex, ey + 1, 16]]; })).concat([
-    ['<ellipse cx="150" cy="200" rx="27" ry="42"/>', 'bleu', 150, 214, 30],
-    ['<circle cx="150" cy="146" r="17"/>', 'bleu', 150, 150, 18],
-    [cFlower(36, 262, 16, 5), 'rose', 36, 262, 12],
-    [cFlower(266, 266, 16, 5), 'rouge', 266, 266, 12]]),
-    deco: '<polygon points="164,144 180,148 164,152" fill="#fb8c00"/><circle cx="155" cy="142" r="3.5" fill="#222"/><path d="M150,129 L142,112 M150,129 L150,110 M150,129 L158,112" fill="none" stroke-width="1.5"/><circle cx="142" cy="110" r="3" fill="#1e88e5"/><circle cx="150" cy="108" r="3" fill="#1e88e5"/><circle cx="158" cy="110" r="3" fill="#1e88e5"/><path d="M140,240 V256 M160,240 V256" fill="none" stroke="#e65100" stroke-width="3"/>' },
-  { id: 'mandala', name: 'le mandala fleur', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 22, 22, 26]]
-    .concat(range(0, 11).map(i => { const a = i * Math.PI / 6, cx = 150 + 112 * Math.cos(a), cy = 150 + 112 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
-      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="30" ry="17" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, i % 2 ? 'orange' : 'rouge', 150 + 120 * Math.cos(a), 150 + 120 * Math.sin(a), 24]; }))
-    .concat(range(0, 7).map(i => { const a = i * Math.PI / 4 + Math.PI / 8, cx = 150 + 74 * Math.cos(a), cy = 150 + 74 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
-      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="28" ry="19" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, i % 2 ? 'bleu' : 'violet', 150 + 78 * Math.cos(a), 150 + 78 * Math.sin(a), 26]; }))
-    .concat([['<circle cx="150" cy="150" r="48"/>', 'jaune', 150 + 40 * Math.cos(Math.PI / 6), 150 + 40 * Math.sin(Math.PI / 6), 12]])
-    .concat(range(0, 5).map(i => { const a = i * Math.PI / 3, cx = 150 + 30 * Math.cos(a), cy = 150 + 30 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
-      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="16" ry="10" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, 'rose', cx + 3 * Math.cos(a), cy + 3 * Math.sin(a), 18]; }))
-    .concat([['<circle cx="150" cy="150" r="14"/>', 'vert', 150, 151, 20]])
-    .concat([[22, 22], [278, 22], [22, 278], [278, 278]].map(([x, y]) => [`<circle cx="${x}" cy="${y}" r="16"/>`, 'vert', x, y + 1, 20])),
-    deco: '' },
-  { id: 'mandala2', name: 'le mandala étoile', tier: 3, r: [
-    ['<rect x="0" y="0" width="300" height="300"/>', 'jaune', 20, 150, 24]]
-    .concat(range(0, 15).map(i => { const a = (i + 0.5) * Math.PI / 8, h = Math.PI / 16 * 0.92, P = (r, b) => (150 + r * Math.cos(b)).toFixed(1) + ',' + (150 + r * Math.sin(b)).toFixed(1);
-      return [`<polygon points="${P(94, a - h)} ${P(142, a)} ${P(94, a + h)}"/>`, i % 2 ? 'violet' : 'rose', 150 + 108 * Math.cos(a), 150 + 108 * Math.sin(a), 18]; }))
-    .concat(range(0, 7).map(i => { const a = i * Math.PI / 4, P = (r, b) => (150 + r * Math.cos(b)).toFixed(1) + ',' + (150 + r * Math.sin(b)).toFixed(1);
-      return [`<polygon points="${P(56, a)} ${P(80, a - 0.24)} ${P(104, a)} ${P(80, a + 0.24)}"/>`, i % 2 ? 'vert' : 'bleu', 150 + 82 * Math.cos(a), 150 + 82 * Math.sin(a), 18]; }))
-    .concat([['<circle cx="150" cy="150" r="60"/>', 'orange', 150 + 52 * Math.cos(Math.PI / 8), 150 + 52 * Math.sin(Math.PI / 8), 12]])
-    .concat(range(0, 7).map(i => { const a = i * Math.PI / 4 + Math.PI / 8, cx = 150 + 38 * Math.cos(a), cy = 150 + 38 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
-      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="17" ry="10" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, 'ciel', cx, cy, 18]; }))
-    .concat([[cStar(150, 150, 22, 10, 8), 'rouge', 150, 151, 16]]),
-    deco: '' },
-];
+const SCENES = [];   // les anciens dessins ont été retirés (5.8) : il ne reste que les drapeaux
 // ---- les drapeaux (5.7) : dessinés en zones, avec leurs vraies couleurs (le blanc est déjà colorié)
 const FX = 22, FY = 62, FW = 268, FH = 178;
 const fR = (x, y, w, h, c, lw) => [`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`, c, x + w / 2, y + h / 2, lw || Math.min(w - 6, 60)];
@@ -3585,67 +3303,167 @@ ACT.cfin = () => {
   confetti(40); success(document.querySelector('.csvg'), 'Quel joli coloriage !');
 };
 
+// ---- les coloriages magiques de Matsuké (5.8) : de vrais dessins, coloriés en touchant les zones.
+// Les dessins (coloriages.js) ne sont chargés qu'à l'ouverture du premier coloriage.
+const MGCOL = { rose: '#f48fb1', vert: '#43a047', jaune: '#fdd835', orange: '#fb8c00', bleu: '#1e88e5', violet: '#8e24aa', gris: '#b0bec5',
+  rouge: '#e53935', marron: '#8d6e63', noir: '#455a64', blanc: '#ffffff', beige: '#f5deb3' };
+let magicLoad = null;
+function loadMagic() {
+  if (window.MAGIC) return Promise.resolve();
+  if (!magicLoad) magicLoad = new Promise((ok, ko) => { const s = document.createElement('script'); s.src = 'coloriages.js'; s.onload = ok; s.onerror = () => { magicLoad = null; ko(); }; document.head.appendChild(s); });
+  return magicLoad;
+}
+function qMagic(id, free) {
+  return { type: 'magic', key: 'mg-' + id, mid: id, free: !!free,
+    say: free ? 'Choisis une couleur, puis touche le dessin pour le colorier !' : 'Fais chaque calcul, cherche le résultat dans le code, puis colorie la partie avec la bonne couleur !' };
+}
+function renderMagic() {
+  const q = G.q; G.mg = null;
+  setScreen('game', shell(`<div class="prompt">${q.free ? '🎨 Colorie comme tu veux !' : '🎨 Calcule, puis colorie avec le code'}</div>
+    <div class="colz"><div class="cbox mgbox"><canvas class="mgcv"></canvas></div>
+      <div class="cside"><div class="cpals ${q.free ? 'free' : ''}" id="mgpal"></div><button class="btn okbtn cfin" data-a="mgfin">✅ J'ai fini</button></div></div>`));
+  say(q.say);
+  loadMagic().then(() => { if (G.q === q) mgStart(q); }).catch(() => toast('Le dessin n\'a pas pu s\'ouvrir 😕'));
+}
+function mgStart(q) {
+  const m = MAGIC.find(x => x.id === q.mid); if (!m) return;
+  const cv = document.querySelector('.mgcv'); if (!cv) return;
+  cv.width = m.w; cv.height = m.h; mgSize();
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  const im = new Image(), mk = new Image(); let n = 0;
+  const go = () => {
+    if (++n < 2 || G.q !== q) return;
+    cx.drawImage(mk, 0, 0); const md = cx.getImageData(0, 0, m.w, m.h).data, open = new Uint8Array(m.w * m.h);
+    for (let i = 0; i < open.length; i++) open[i] = md[i * 4] > 127 ? 1 : 0;
+    cx.drawImage(im, 0, 0); const base = cx.getImageData(0, 0, m.w, m.h);
+    const lum = new Uint8Array(m.w * m.h); for (let i = 0; i < lum.length; i++) lum[i] = (base.data[i * 4] * 0.3 + base.data[i * 4 + 1] * 0.59 + base.data[i * 4 + 2] * 0.11) | 0;
+    G.mg = { m, cv, cx, open, lum, sel: null, free: q.free, anc: m.anc.map(a => ({ x: a[0], y: a[1], c: a[2], t: a[3], ok: false, bad: 0 })), painted: 0 };
+    cv.addEventListener('pointerdown', mgTap);
+  };
+  im.onload = mk.onload = go; im.src = m.img; mk.src = m.mask;
+  const pal = q.free ? CFREE.map(h => `<button class="btn cpal" data-a="mgpick" data-x="${h}" style="--h:${h}"><span></span></button>`).join('')
+    : m.code.map(([v, c]) => `<button class="btn cpal" data-a="mgpick" data-x="${c}" style="--h:${MGCOL[c] || '#ccc'}"><span></span><b>${v}</b></button>`).join('');
+  document.getElementById('mgpal').innerHTML = pal;
+}
+// taille du dessin à l'écran : le plus grand possible, sans le déformer
+function mgSize() {
+  const cv = document.querySelector('.mgcv'); if (!cv) return;
+  const portrait = innerHeight > innerWidth, wMax = portrait ? innerWidth * 0.92 : innerWidth * 0.66, hMax = portrait ? innerHeight * 0.5 : innerHeight * 0.74;
+  const k = Math.min(wMax / cv.width, hMax / cv.height); cv.style.width = Math.floor(cv.width * k) + 'px'; cv.style.height = Math.floor(cv.height * k) + 'px';
+}
+addEventListener('resize', () => { if (G && G.q && G.q.type === 'magic') mgSize(); });
+ACT.mgpick = (x, el) => {
+  if (G.locked || !G.mg) return;
+  document.querySelectorAll('.cpal.on').forEach(b => b.classList.remove('on')); el.classList.add('on');
+  G.mg.sel = x; sfx.click(); if (MGCOL[x]) say(x);
+};
+function mgTap(e) {
+  const g = G.mg; if (!g || G.locked) return;
+  if (!g.sel) { toast('Choisis d\'abord une couleur 🎨'); say('Choisis d\'abord une couleur !'); return; }
+  const r = g.cv.getBoundingClientRect(), W = g.m.w, H = g.m.h;
+  let x = Math.floor((e.clientX - r.left) * W / r.width), y = Math.floor((e.clientY - r.top) * H / r.height), p = -1;
+  // le doigt est sur un trait : on prend la zone la plus proche
+  for (let d = 0; d <= 6 && p < 0; d++) for (let dy = -d; dy <= d && p < 0; dy++) for (let dx = -d; dx <= d; dx++) {
+    const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < H && g.open[yy * W + xx]) { p = yy * W + xx; break; } }
+  if (p < 0) return;
+  // la zone touchée (les traits, un peu épaissis, font les bords)
+  const seen = new Uint8Array(W * H), reg = [p], st = [p]; seen[p] = 1;
+  while (st.length) { const i = st.pop(), ix = i % W;
+    if (ix > 0 && !seen[i - 1] && g.open[i - 1]) { seen[i - 1] = 1; reg.push(i - 1); st.push(i - 1); }
+    if (ix < W - 1 && !seen[i + 1] && g.open[i + 1]) { seen[i + 1] = 1; reg.push(i + 1); st.push(i + 1); }
+    if (i >= W && !seen[i - W] && g.open[i - W]) { seen[i - W] = 1; reg.push(i - W); st.push(i - W); }
+    if (i < W * (H - 1) && !seen[i + W] && g.open[i + W]) { seen[i + W] = 1; reg.push(i + W); st.push(i + W); } }
+  const hits = g.free ? [] : g.anc.filter(a => seen[a.y * W + a.x]);
+  if (hits.some(a => a.ok)) return;   // zone déjà bien coloriée
+  if (hits.length && hits.some(a => a.c !== g.sel)) {   // mauvaise couleur
+    const a = hits.find(a => a.c !== g.sel); a.bad++; fail(null);
+    g.cv.classList.remove('cbad'); void g.cv.offsetWidth; g.cv.classList.add('cbad');
+    if (a.bad >= 2) { const [u, v] = a.t.split('+').map(Number), cd = g.m.code.find(c => c[1] === a.c);
+      later(() => say(`${u} plus ${v}, ça fait ${u + v}. Et ${cd ? cd[0] : u + v}, c'est ${a.c} !`), 50); }
+    return;
+  }
+  mgPaint(reg, seen, g.sel);
+  hits.forEach(a => a.ok = true); g.painted++; sfx.click();
+  if (!g.free && g.anc.length && g.anc.every(a => a.ok) && !g.allOk) {
+    g.allOk = true; confetti(25); say('Bravo, tous les calculs sont justes ! Finis ton dessin, puis appuie sur « J\'ai fini ».');
+  }
+}
+function mgPaint(reg, seen, key) {
+  const g = G.mg, W = g.m.w, H = g.m.h, hex = MGCOL[key] || key;
+  const R = parseInt(hex.slice(1, 3), 16), Gc = parseInt(hex.slice(3, 5), 16), B = parseInt(hex.slice(5, 7), 16);
+  const img = g.cx.getImageData(0, 0, W, H), d = img.data;
+  const paint = i => { const k = g.lum[i] / 255, j = i * 4; d[j] = R * k; d[j + 1] = Gc * k; d[j + 2] = B * k; };
+  reg.forEach(paint);
+  // on colore aussi le petit liseré le long des traits (3 pixels), sans toucher aux traits noirs
+  let ring = reg;
+  for (let s = 0; s < 3; s++) { const nx = [];
+    ring.forEach(i => { const ix = i % W; for (const j of [ix > 0 ? i - 1 : -1, ix < W - 1 ? i + 1 : -1, i - W, i + W])
+      if (j >= 0 && j < W * H && !seen[j] && !g.open[j] && g.lum[j] >= 90) { seen[j] = 1; nx.push(j); paint(j); } });
+    ring = nx; }
+  g.cx.putImageData(img, 0, 0);
+}
+ACT.mgfin = () => {
+  const g = G.mg; if (G.locked || !g) return;
+  if (!g.free && g.anc.some(a => !a.ok)) { toast('Il reste des calculs à colorier 🖍️'); say('Il reste encore des parties avec un calcul à colorier !'); return; }
+  if (g.painted < 3) { toast('Colorie encore un peu 🖍️'); say('Colorie encore un peu le dessin !'); return; }
+  G.forceStars = g.free ? 3 : G.errors <= 2 ? 3 : G.errors <= 5 ? 2 : 1;
+  confetti(40); success(g.cv, 'Ton coloriage est magnifique !');
+};
+
 WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color: '#ec407a', levels: [
-    { age: 3, title: 'Coloriage libre', k: 'colo-libre', type: 'color', n: 1, gen: () => qColor('libre', { age: 3 }) },
-    { age: 3, title: 'Les pastilles de couleur', k: 'colo-past', type: 'color', n: 1, gen: () => qColor('pastilles', { age: 3, k: 4 }) },
-    { age: 3, title: 'Les points de 1 à 3', k: 'colo-pts3', type: 'color', n: 1, gen: () => qColor('points', { age: 3, k: 3 }) },
-    { age: 3, title: 'Les chiffres de 1 à 3', k: 'colo-ch3', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 3, k: 3 }) },
-    { age: 3, title: 'Les pastilles : tout le dessin', k: 'colo-past2', type: 'color', n: 1, gen: () => qColor('pastilles', { age: 3, k: 7, tier: [1, 2] }) },
-    { age: 3, title: 'Les points de 1 à 4', k: 'colo-pts4', type: 'color', n: 1, gen: () => qColor('points', { age: 3, k: 4 }) },
-    { age: 3, title: 'Les chiffres de 1 à 4', k: 'colo-ch4', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 3, k: 4 }) },
-    { age: 3, title: 'Mon grand coloriage', k: 'colo-libre2', type: 'color', n: 1, gen: () => qColor('libre', { age: 3, tier: [2, 3] }) },
-    { age: 4, title: 'Les points de 1 à 5', k: 'colo-pts5', type: 'color', n: 1, gen: () => qColor('points', { age: 4, k: 5 }) },
-    { age: 4, title: 'Les chiffres de 1 à 6', k: 'colo-ch6', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 4, k: 6 }) },
-    { age: 4, title: 'Les formes', k: 'colo-formes', type: 'color', n: 1, gen: () => qColor('formes', { age: 4, k: 6 }) },
-    { age: 4, title: 'Les points de 1 à 6', k: 'colo-pts6', type: 'color', n: 1, gen: () => qColor('points', { age: 4, k: 6, tier: [2] }) },
-    { age: 4, title: 'Les lettres A, B, C, D', k: 'colo-let4', type: 'color', n: 1, gen: () => qColor('lettres', { age: 4, k: 4 }) },
-    { age: 4, title: 'Les voyelles', k: 'colo-voy', type: 'color', n: 1, gen: () => qColor('voyelles', { age: 4, k: 6 }) },
-    { age: 4, title: 'Les lettres majuscules', k: 'colo-let7', type: 'color', n: 1, gen: () => qColor('lettres', { age: 4, k: 7 }) },
-    { age: 4, title: 'Les chiffres de 1 à 8', k: 'colo-ch8', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 4, k: 8, tier: [2, 3] }) },
-    { age: 4, title: 'Coloriage libre géant', k: 'colo-libre3', type: 'color', n: 1, gen: () => qColor('libre', { age: 4, tier: [3] }) },
+    { age: 3, title: 'Coloriage libre', k: 'mg-libre', type: 'magic', n: 1, gen: () => qMagic(pick(["mc01", "mc02", "mc03", "mc04", "mc09", "mc10", "mc11", "mc12", "mc19", "mc20", "mc21", "mc22", "mc29", "mc30", "mc31", "mc33", "mc37", "mc38", "mc39", "mc40"]), true) },
+    { age: 3, title: 'La tortue', k: 'mg-mc01', type: 'magic', n: 1, gen: () => qMagic('mc01') },
+    { age: 3, title: 'Le chien', k: 'mg-mc09', type: 'magic', n: 1, gen: () => qMagic('mc09') },
+    { age: 3, title: 'Le chien n°2', k: 'mg-mc19', type: 'magic', n: 1, gen: () => qMagic('mc19') },
+    { age: 4, title: 'La licorne', k: 'mg-mc02', type: 'magic', n: 1, gen: () => qMagic('mc02') },
+    { age: 4, title: 'Le lapin', k: 'mg-mc10', type: 'magic', n: 1, gen: () => qMagic('mc10') },
+    { age: 4, title: 'Le chat', k: 'mg-mc20', type: 'magic', n: 1, gen: () => qMagic('mc20') },
+    { age: 4, title: 'La licorne n°3', k: 'mg-mc29', type: 'magic', n: 1, gen: () => qMagic('mc29') },
+    { age: 4, title: 'Le chien n°4', k: 'mg-mc37', type: 'magic', n: 1, gen: () => qMagic('mc37') },
     { age: 4, title: 'Les drapeaux : pastilles', k: 'colo-dr-past', type: 'color', n: 1, gen: () => qColor('pastilles', { age: 4, flags: 1, k: 6 }) },
-    { age: 5, title: 'Les lettres minuscules', k: 'colo-min', type: 'color', n: 1, gen: () => qColor('minuscules', { age: 5, k: 6 }) },
-    { age: 5, title: 'b, d, p, q', k: 'colo-bdpq', type: 'color', n: 1, gen: () => qColor('bdpq', { age: 5, k: 6 }) },
-    { age: 5, title: 'Les syllabes', k: 'colo-syl', type: 'color', n: 1, gen: () => qColor('syllabes', { age: 5, k: 7 }) },
-    { age: 5, title: 'Le nombre d\'après', k: 'colo-apres', type: 'color', n: 1, gen: () => qColor('apres', { age: 5, k: 7 }) },
-    { age: 5, title: 'Plus 1, moins 1', k: 'colo-p1', type: 'color', n: 1, gen: () => qColor('plus1', { age: 5, k: 5 }) },
-    { age: 5, title: 'Additions jusqu\'à 5', k: 'colo-add5', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 4, min: 2, max: 5 }) },
-    { age: 5, title: 'Additions jusqu\'à 7', k: 'colo-add7', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 6, min: 2, max: 7 }) },
-    { age: 5, title: 'Les chiffres de 1 à 9', k: 'colo-ch9', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 5, k: 9 }) },
-    { age: 5, title: 'Additions jusqu\'à 9', k: 'colo-add9', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 8, min: 2, max: 9, tier: [3] }) },
+    { age: 5, title: 'La fusée', k: 'mg-mc03', type: 'magic', n: 1, gen: () => qMagic('mc03') },
+    { age: 5, title: 'Le dinosaure', k: 'mg-mc04', type: 'magic', n: 1, gen: () => qMagic('mc04') },
+    { age: 5, title: 'Le poisson', k: 'mg-mc11', type: 'magic', n: 1, gen: () => qMagic('mc11') },
+    { age: 5, title: 'Le hibou', k: 'mg-mc12', type: 'magic', n: 1, gen: () => qMagic('mc12') },
+    { age: 5, title: 'Le poisson n°2', k: 'mg-mc21', type: 'magic', n: 1, gen: () => qMagic('mc21') },
+    { age: 5, title: 'La licorne n°2', k: 'mg-mc22', type: 'magic', n: 1, gen: () => qMagic('mc22') },
+    { age: 5, title: 'Le dragon n°4', k: 'mg-mc30', type: 'magic', n: 1, gen: () => qMagic('mc30') },
+    { age: 5, title: 'Le chat n°2', k: 'mg-mc31', type: 'magic', n: 1, gen: () => qMagic('mc31') },
+    { age: 5, title: 'La fusée n°2', k: 'mg-mc33', type: 'magic', n: 1, gen: () => qMagic('mc33') },
+    { age: 5, title: 'Le papillon n°2', k: 'mg-mc38', type: 'magic', n: 1, gen: () => qMagic('mc38') },
+    { age: 5, title: 'Le dauphin', k: 'mg-mc39', type: 'magic', n: 1, gen: () => qMagic('mc39') },
+    { age: 5, title: 'La fusée n°3', k: 'mg-mc40', type: 'magic', n: 1, gen: () => qMagic('mc40') },
     { age: 5, title: 'Les drapeaux : chiffres', k: 'colo-dr-ch', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 5, flags: 1, k: 6 }) },
-    { age: 6, title: 'Le nombre d\'avant', k: 'colo-avant', type: 'color', n: 1, gen: () => qColor('avant', { age: 6, k: 8 }) },
-    { age: 6, title: 'Lire les nombres', k: 'colo-lnb10', type: 'color', n: 1, gen: () => qColor('lettresnb', { age: 6, k: 8, min: 1, max: 10 }) },
-    { age: 6, title: 'Additions jusqu\'à 10', k: 'colo-add10', type: 'color', n: 1, gen: () => qColor('add', { age: 6, k: 7, min: 2, max: 10 }) },
-    { age: 6, title: 'Les doubles', k: 'colo-dbl', type: 'color', n: 1, gen: () => qColor('doubles', { age: 6, k: 6 }) },
-    { age: 6, title: 'Faire 10', k: 'colo-c10', type: 'color', n: 1, gen: () => qColor('compl10', { age: 6, k: 8 }) },
-    { age: 6, title: 'Soustractions jusqu\'à 10', k: 'colo-sub10', type: 'color', n: 1, gen: () => qColor('sub', { age: 6, k: 7, min: 0, max: 10 }) },
-    { age: 6, title: 'Trois nombres', k: 'colo-add3', type: 'color', n: 1, gen: () => qColor('add3', { age: 6, k: 8, max: 12 }) },
-    { age: 6, title: 'Additions et soustractions', k: 'colo-as10', type: 'color', n: 1, gen: () => qColor('addsub', { age: 6, k: 7, max: 10 }) },
-    { age: 6, title: 'Lire les couleurs', k: 'colo-mots', type: 'color', n: 1, gen: () => qColor('mots', { age: 6, k: 9 }) },
+    { age: 6, title: 'Le château', k: 'mg-mc05', type: 'magic', n: 1, gen: () => qMagic('mc05') },
+    { age: 6, title: 'Le dragon', k: 'mg-mc06', type: 'magic', n: 1, gen: () => qMagic('mc06') },
+    { age: 6, title: 'La voiture de course', k: 'mg-mc13', type: 'magic', n: 1, gen: () => qMagic('mc13') },
+    { age: 6, title: 'La fée', k: 'mg-mc14', type: 'magic', n: 1, gen: () => qMagic('mc14') },
+    { age: 6, title: 'La voiture de course n°2', k: 'mg-mc23', type: 'magic', n: 1, gen: () => qMagic('mc23') },
+    { age: 6, title: 'Le dinosaure n°2', k: 'mg-mc24', type: 'magic', n: 1, gen: () => qMagic('mc24') },
+    { age: 6, title: 'La voiture', k: 'mg-mc32', type: 'magic', n: 1, gen: () => qMagic('mc32') },
+    { age: 6, title: 'Le papillon', k: 'mg-mc34', type: 'magic', n: 1, gen: () => qMagic('mc34') },
+    { age: 6, title: 'Le chien n°3', k: 'mg-mc35', type: 'magic', n: 1, gen: () => qMagic('mc35') },
+    { age: 6, title: 'La licorne n°4', k: 'mg-mc41', type: 'magic', n: 1, gen: () => qMagic('mc41') },
+    { age: 6, title: 'Le château n°4', k: 'mg-mc42', type: 'magic', n: 1, gen: () => qMagic('mc42') },
     { age: 6, title: 'Les drapeaux : lire les couleurs', k: 'colo-dr-mots', type: 'color', n: 1, gen: () => qColor('mots', { age: 6, flags: 1, k: 7 }) },
     { age: 6, title: 'Les drapeaux : additions', k: 'colo-dr-add', type: 'color', n: 1, gen: () => qColor('add', { age: 6, flags: 1, k: 6, min: 2, max: 10 }) },
-    { age: 7, title: 'Additions jusqu\'à 20', k: 'colo-add20', type: 'color', n: 1, gen: () => qColor('add', { age: 7, k: 7, min: 8, max: 20 }) },
-    { age: 7, title: 'Soustractions jusqu\'à 20', k: 'colo-sub20', type: 'color', n: 1, gen: () => qColor('sub', { age: 7, k: 7, min: 1, max: 20 }) },
-    { age: 7, title: '+ et − jusqu\'à 20', k: 'colo-as20', type: 'color', n: 1, gen: () => qColor('addsub', { age: 7, k: 9, max: 20, tier: [3] }) },
-    { age: 7, title: 'Calculs avec les dizaines', k: 'colo-cent', type: 'color', n: 1, gen: () => qColor('cent', { age: 7, k: 7 }) },
-    { age: 7, title: 'Additions jusqu\'à 50', k: 'colo-add50', type: 'color', n: 1, gen: () => qColor('add2c', { age: 7, k: 8, min: 21, max: 50 }) },
-    { age: 7, title: 'Soustractions jusqu\'à 50', k: 'colo-sub50', type: 'color', n: 1, gen: () => qColor('sub2c', { age: 7, k: 8, min: 5, max: 35, top: 50 }) },
-    { age: 7, title: 'Moitiés et doubles', k: 'colo-moitie', type: 'color', n: 1, gen: () => qColor('moitie', { age: 7, k: 8 }) },
-    { age: 7, title: 'Les couleurs en anglais', k: 'colo-en', type: 'color', n: 1, gen: () => qColor('anglais', { age: 7, k: 9 }) },
-    { age: 7, title: 'Tables de 2, 5 et 10', k: 'colo-mul2510', type: 'color', n: 1, gen: () => qColor('mul', { age: 7, k: 7, t: [2, 5, 10] }) },
-    { age: 7, title: 'Tables de 3 et 4', k: 'colo-mul34', type: 'color', n: 1, gen: () => qColor('mul', { age: 7, k: 8, t: [3, 4] }) },
+    { age: 7, title: 'Le bateau pirate', k: 'mg-mc07', type: 'magic', n: 1, gen: () => qMagic('mc07') },
+    { age: 7, title: 'Le château n°2', k: 'mg-mc15', type: 'magic', n: 1, gen: () => qMagic('mc15') },
+    { age: 7, title: 'Le bateau pirate n°2', k: 'mg-mc25', type: 'magic', n: 1, gen: () => qMagic('mc25') },
+    { age: 7, title: 'Le château n°3', k: 'mg-mc36', type: 'magic', n: 1, gen: () => qMagic('mc36') },
+    { age: 7, title: 'Le bateau pirate n°3', k: 'mg-mc43', type: 'magic', n: 1, gen: () => qMagic('mc43') },
+    { age: 7, title: 'Le dragon n°5', k: 'mg-mc44', type: 'magic', n: 1, gen: () => qMagic('mc44') },
     { age: 7, title: 'Les drapeaux en anglais', k: 'colo-dr-en', type: 'color', n: 1, gen: () => qColor('anglais', { age: 7, flags: 1, k: 7 }) },
     { age: 7, title: 'Les drapeaux : soustractions', k: 'colo-dr-sub', type: 'color', n: 1, gen: () => qColor('sub', { age: 7, flags: 1, k: 6, min: 1, max: 20 }) },
-    { age: 8, title: 'Tables de 2 à 5', k: 'colo-mul25', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 7, t: [2, 3, 4, 5] }) },
-    { age: 8, title: 'Tables de 6 à 9', k: 'colo-mul69', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 7, t: [6, 7, 8, 9] }) },
-    { age: 8, title: 'Toutes les tables', k: 'colo-mul210', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 9, t: [2, 3, 4, 5, 6, 7, 8, 9, 10] }) },
-    { age: 8, title: 'Additions jusqu\'à 100', k: 'colo-add100', type: 'color', n: 1, gen: () => qColor('add2c', { age: 8, k: 9, min: 30, max: 100 }) },
-    { age: 8, title: 'Soustractions jusqu\'à 100', k: 'colo-sub100', type: 'color', n: 1, gen: () => qColor('sub2c', { age: 8, k: 9, min: 10, max: 80, top: 100 }) },
-    { age: 8, title: 'Les divisions', k: 'colo-div', type: 'color', n: 1, gen: () => qColor('div', { age: 8, k: 7 }) },
-    { age: 8, title: 'Les nombres en lettres', k: 'colo-nbl', type: 'color', n: 1, gen: () => qColor('lettresnb', { age: 8, k: 7 }) },
-    { age: 8, title: 'Le grand mélange', k: 'colo-mix', type: 'color', n: 1, gen: () => qColor('melange', { age: 8, k: 8 }) },
-    { age: 8, title: 'Le super mélange', k: 'colo-mix2', type: 'color', n: 1, gen: () => qColor('melange', { age: 8, k: 10 }) },
+    { age: 8, title: 'Le loup', k: 'mg-mc08', type: 'magic', n: 1, gen: () => qMagic('mc08') },
+    { age: 8, title: "L'astronaute", k: 'mg-mc16', type: 'magic', n: 1, gen: () => qMagic('mc16') },
+    { age: 8, title: 'Le dragon n°2', k: 'mg-mc17', type: 'magic', n: 1, gen: () => qMagic('mc17') },
+    { age: 8, title: 'Le loup n°2', k: 'mg-mc18', type: 'magic', n: 1, gen: () => qMagic('mc18') },
+    { age: 8, title: "L'astronaute n°2", k: 'mg-mc26', type: 'magic', n: 1, gen: () => qMagic('mc26') },
+    { age: 8, title: 'Le dragon n°3', k: 'mg-mc27', type: 'magic', n: 1, gen: () => qMagic('mc27') },
+    { age: 8, title: 'Le loup n°3', k: 'mg-mc28', type: 'magic', n: 1, gen: () => qMagic('mc28') },
+    { age: 8, title: 'Le loup gamer', k: 'mg-mc45', type: 'magic', n: 1, gen: () => qMagic('mc45') },
+    { age: 8, title: 'Le dragon et le château', k: 'mg-mc46', type: 'magic', n: 1, gen: () => qMagic('mc46') },
     { age: 8, title: 'Les drapeaux : tables', k: 'colo-dr-mul', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, flags: 1, k: 6, t: [2, 3, 4, 5, 6, 7, 8, 9] }) },
     { age: 8, title: 'Les drapeaux : divisions', k: 'colo-dr-div', type: 'color', n: 1, gen: () => qColor('div', { age: 8, flags: 1, k: 6 }) },
 ] });
@@ -4113,6 +3931,7 @@ const EXPLAIN = {
   memoire: [[/./, 'Retourne deux cartes. Si elles vont ensemble, c\'est une paire et elles restent ouvertes ! Sinon, elles se referment : retiens bien où elles sont.', '🃏 + 🃏 = ✅']],
   puzzles: [[/./, 'Fais glisser chaque pièce à la bonne place pour reconstruire l\'image. Regarde les couleurs et les bords pour t\'aider !', '🧩 ➜ 🖼️']],
   coloriage: [
+    [/^(?!.*drapeaux)(?!Coloriage libre)/, 'Dans chaque partie du dessin, il y a un calcul. Fais le calcul, cherche le résultat dans le code à côté du dessin, puis colorie la partie avec cette couleur ! Les parties sans calcul, tu les colories comme tu veux.', '2 + 3 = 5 ➜ 🔵'],
     [/drapeaux/, 'Chaque pays a son drapeau, avec ses couleurs à lui. Colorie chaque partie du drapeau avec la bonne couleur, grâce au code. À la fin, tu découvriras de quel pays il s\'agit !', '🇫🇷 🇧🇪 🇮🇹 🇯🇵'],
     [/pastilles/, 'Dans chaque partie du dessin, il y a une petite pastille de couleur. Choisis la même couleur en bas, puis touche la partie pour la colorier !', '🔴 ➜ 🔴'],
     [/voyelles/, 'Les voyelles sont A, E, I, O, U et Y. Chaque voyelle a sa couleur dans le code : trouve-la et colorie !', 'A = 🔴 · O = 🔵'],
@@ -4190,6 +4009,7 @@ function nextQ() {
   else if (q.type === 'trace') renderTrace();
   else if (q.type === 'memory') renderMemory();
   else if (q.type === 'color') renderColor();
+  else if (q.type === 'magic') renderMagic();
   else renderChoice();
 }
 function shell(inner) {
@@ -4565,7 +4385,7 @@ ACT.credits = () => {
       ${list('Sons d\'animaux', 'Enregistrements issus de Wikimedia Commons (licences libres), raccourcis et normalisés pour l\'application.', SOUND_CREDITS)}
       ${list('Photos (animaux, fruits et légumes)', 'Photos issues de Wikimedia Commons (licences libres), recadrées et réduites pour l\'application.', PHOTO_CREDITS)}
       <h3>Mascotte Matsu</h3><div class="credl mcred"><img src="matsu/icone.webp" alt="">
-        <span>Matsu, ses expressions, ses trophées, l'icône et l'écran de lancement de l'application ont été créés par <b class="sign" style="font-size:3.6vmin">Matsuké</b>. Tous droits réservés.</span></div>
+        <span>Matsu, ses expressions, ses trophées, l'icône, l'écran de lancement et les coloriages magiques de l'application ont été créés par <b class="sign" style="font-size:3.6vmin">Matsuké</b>. Tous droits réservés.</span></div>
       <h3>Police</h3><div class="credl">Fredoka — licence SIL Open Font License.</div>
       <p class="pfoot">Mat Learning ${APP_VERSION} — Mascotte : Matsu <img class="micon" src="matsu/icone.webp" alt=""><br><span class="sign">Made By Matsuké</span></p>
     </div></div>`);
