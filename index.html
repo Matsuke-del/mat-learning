@@ -488,7 +488,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.6', APP_CODE = 32;
+const APP_VERSION = '5.7', APP_CODE = 33;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -3091,7 +3091,7 @@ const CPAL = {
   rouge: ['#e53935', 'rouge', 'red'], orange: ['#fb8c00', 'orange', 'orange'], jaune: ['#fdd835', 'jaune', 'yellow'],
   vert: ['#43a047', 'vert', 'green'], bleu: ['#1e88e5', 'bleu', 'blue'], violet: ['#8e24aa', 'violet', 'purple'],
   rose: ['#f48fb1', 'rose', 'pink'], marron: ['#8d6e63', 'marron', 'brown'], gris: ['#b0bec5', 'gris', 'grey'],
-  ciel: ['#81d4fa', 'bleu ciel', 'light blue'] };
+  ciel: ['#81d4fa', 'bleu ciel', 'light blue'], noir: ['#263238', 'noir', 'black'], blanc: ['#ffffff', 'blanc', 'white'] };
 const CFREE = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa', '#f48fb1', '#8d6e63', '#81d4fa', '#a5d6a7', '#b0bec5', '#212121'];
 const cStar = (cx, cy, R, r, n = 5) => { const p = []; for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r : R; p.push((cx + d * Math.cos(a)).toFixed(1) + ',' + (cy + d * Math.sin(a)).toFixed(1)); } return `<polygon points="${p.join(' ')}"/>`; };
 const cFlower = (cx, cy, R, k = 6) => { const P = i => { const a = -Math.PI / 2 + i * 2 * Math.PI / k; return (cx + R * Math.cos(a)).toFixed(1) + ',' + (cy + R * Math.sin(a)).toFixed(1); }, r = (R * Math.sin(Math.PI / k) * 1.08).toFixed(1);
@@ -3385,6 +3385,77 @@ const SCENES = [
     .concat([[cStar(150, 150, 22, 10, 8), 'rouge', 150, 151, 16]]),
     deco: '' },
 ];
+// ---- les drapeaux (5.7) : dessinés en zones, avec leurs vraies couleurs (le blanc est déjà colorié)
+const FX = 22, FY = 62, FW = 268, FH = 178;
+const fR = (x, y, w, h, c, lw) => [`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`, c, x + w / 2, y + h / 2, lw || Math.min(w - 6, 60)];
+const fP = (pts, c, lx, ly, lw) => [`<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}"/>`, c, lx, ly, lw];
+const fV = cs => cs.map((c, i) => fR(FX + i * FW / cs.length, FY, FW / cs.length, FH, c));
+const fH = cs => cs.map((c, i) => fR(FX, FY + i * FH / cs.length, FW, FH / cs.length, c));
+// croix nordique : 4 rectangles de fond + la croix (+ une croix intérieure)
+function fNordic(bg, cross, inner) {
+  const cx = FX + FW * 0.36, t = FH * 0.22, cy = FY + FH / 2, x1 = cx - t / 2, x2 = cx + t / 2, y1 = cy - t / 2, y2 = cy + t / 2;
+  const z = [fR(FX, FY, x1 - FX, y1 - FY, bg), fR(x2, FY, FX + FW - x2, y1 - FY, bg), fR(FX, y2, x1 - FX, FY + FH - y2, bg), fR(x2, y2, FX + FW - x2, FY + FH - y2, bg)];
+  const cr = (h, c, lx) => { const X1 = cx - h, X2 = cx + h, Y1 = cy - h, Y2 = cy + h;
+    return [`<path d="M${FX},${Y1} H${X1} V${FY} H${X2} V${Y1} H${FX + FW} V${Y2} H${X2} V${FY + FH} H${X1} V${Y2} H${FX} Z"/>`, c, lx, cy, 2 * h - 4]; };
+  z.push(cr(t / 2, cross, inner ? cx - t / 2 - 14 : cx + 60));
+  if (inner) z.push(cr(t / 4, inner, cx + 60));
+  return z;
+}
+const fStar = (cx, cy, R, c, lw) => [cStar(cx, cy, R, R * 0.4), c, cx, cy + 2, lw || R * 0.7];
+const FLAGS = [
+  ['France', 'de la France', () => fV(['bleu', 'blanc', 'rouge'])],
+  ['Belgique', 'de la Belgique', () => fV(['noir', 'jaune', 'rouge'])],
+  ['Italie', 'de l\'Italie', () => fV(['vert', 'blanc', 'rouge'])],
+  ['Irlande', 'de l\'Irlande', () => fV(['vert', 'blanc', 'orange'])],
+  ['Mali', 'du Mali', () => fV(['vert', 'jaune', 'rouge'])],
+  ['Nigeria', 'du Nigeria', () => fV(['vert', 'blanc', 'vert'])],
+  ['Pérou', 'du Pérou', () => fV(['rouge', 'blanc', 'rouge'])],
+  ['Allemagne', 'de l\'Allemagne', () => fH(['noir', 'rouge', 'jaune'])],
+  ['Autriche', 'de l\'Autriche', () => fH(['rouge', 'blanc', 'rouge'])],
+  ['Pays-Bas', 'des Pays-Bas', () => fH(['rouge', 'blanc', 'bleu'])],
+  ['Maurice', 'de l\'île Maurice', () => fH(['rouge', 'bleu', 'jaune', 'vert'])],
+  ['Ghana', 'du Ghana', () => fH(['rouge', 'jaune', 'vert']).concat([fStar(FX + FW / 2, FY + FH / 2, 28, 'noir', 18)])],
+  ['Inde', 'de l\'Inde', () => fH(['orange', 'blanc', 'vert']).concat([['<circle cx="156" cy="151" r="25"/>', 'bleu', 156, 151, 26], ['<circle cx="156" cy="151" r="18"/>', 'blanc', 0, 0, 0]]),
+    '<g stroke="#1e88e5" stroke-width="1.5">' + range(0, 11).map(i => `<line style="stroke:#1e88e5" x1="156" y1="151" x2="${(156 + 18 * Math.cos(i * Math.PI / 6)).toFixed(1)}" y2="${(151 + 18 * Math.sin(i * Math.PI / 6)).toFixed(1)}"/>`).join('') + '</g>'],
+  ['Danemark', 'du Danemark', () => fNordic('rouge', 'blanc')],
+  ['Suède', 'de la Suède', () => fNordic('bleu', 'jaune')],
+  ['Finlande', 'de la Finlande', () => fNordic('blanc', 'bleu')],
+  ['Norvège', 'de la Norvège', () => fNordic('rouge', 'blanc', 'bleu')],
+  ['Islande', 'de l\'Islande', () => fNordic('bleu', 'blanc', 'rouge')],
+  ['Suisse', 'de la Suisse', () => [fR(FX, FY, FW, FH, 'rouge'), ['<path d="M141,98 H171 V136 H209 V166 H171 V204 H141 V166 H103 V136 H141 Z"/>', 'blanc', 0, 0, 0]].map((z, i) => i ? z : [z[0], z[1], FX + 40, FY + 30, 50])],
+  ['Japon', 'du Japon', () => [fR(FX, FY, FW, FH, 'blanc'), ['<circle cx="156" cy="151" r="54"/>', 'rouge', 156, 151, 70]]],
+  ['Canada', 'du Canada', () => [fR(FX, FY, FW / 4, FH, 'rouge'), fR(FX + FW / 4, FY, FW / 2, FH, 'blanc'), fR(FX + FW * 3 / 4, FY, FW / 4, FH, 'rouge'),
+    fP([[156, 92], [166, 112], [180, 106], [175, 136], [192, 120], [196, 132], [210, 128], [204, 148], [212, 154], [180, 176], [184, 188], [160, 184], [160, 206], [152, 206], [152, 184], [128, 188], [132, 176], [100, 154], [108, 148], [102, 128], [116, 132], [120, 120], [137, 136], [132, 106], [146, 112]], 'rouge', 156, 152, 40)]],
+  ['Madagascar', 'de Madagascar', () => [fR(FX, FY, FW / 3, FH, 'blanc'), fR(FX + FW / 3, FY, FW * 2 / 3, FH / 2, 'rouge'), fR(FX + FW / 3, FY + FH / 2, FW * 2 / 3, FH / 2, 'vert')]],
+  ['Comores', 'des Comores', () => fH(['jaune', 'blanc', 'rouge', 'bleu']).map((z, i) => [z[0], z[1], z[2] + 40, z[3], z[4]]).concat([fP([[FX, FY], [FX + FW * 0.42, FY + FH / 2], [FX, FY + FH]], 'vert', FX + 24, FY + FH / 2 + 38, 22)]),
+    '<path d="M58,124 A30,30 0 1,0 58,178 A24,24 0 1,1 58,124 Z" fill="#fff"/>' + [134, 145, 157, 168].map(y => cStar(66, y, 4.5, 2).replace('<polygon', '<polygon fill="#fff" stroke-width="0.8"')).join('')],
+  ['Seychelles', 'des Seychelles', () => { const o = [FX, FY + FH], T = FY, R = FX + FW;
+    return [fP([o, [FX, T], [FX + FW / 3, T]], 'bleu', FX + 22, FY + 40, 24), fP([o, [FX + FW / 3, T], [FX + FW * 2 / 3, T]], 'jaune', FX + 118, FY + 28, 30),
+      fP([o, [FX + FW * 2 / 3, T], [R, T], [R, FY + FH / 3]], 'rouge', FX + 220, FY + 44, 40), fP([o, [R, FY + FH / 3], [R, FY + FH * 2 / 3]], 'blanc', 0, 0, 0),
+      fP([o, [R, FY + FH * 2 / 3], [R, FY + FH]], 'vert', FX + 232, FY + FH - 16, 40)]; }],
+  ['Grèce', 'de la Grèce', () => { const h = FH / 9, z = range(0, 8).map(i => fR(FX, FY + i * h, FW, h, i % 2 ? 'blanc' : 'bleu', 30)).map((x, i) => [x[0], x[1], FX + FW * 0.72, x[3], 26]);
+    const s = h * 5, t = h;
+    return z.concat([fR(FX, FY, (s - t) / 2, (s - t) / 2, 'bleu', 26), fR(FX + (s + t) / 2, FY, (s - t) / 2, (s - t) / 2, 'bleu', 26), fR(FX, FY + (s + t) / 2, (s - t) / 2, (s - t) / 2, 'bleu', 26), fR(FX + (s + t) / 2, FY + (s + t) / 2, (s - t) / 2, (s - t) / 2, 'bleu', 26),
+      [`<path d="M${FX},${FY + (s - t) / 2} H${FX + (s - t) / 2} V${FY} H${FX + (s + t) / 2} V${FY + (s - t) / 2} H${FX + s} V${FY + (s + t) / 2} H${FX + (s + t) / 2} V${FY + s} H${FX + (s - t) / 2} V${FY + (s + t) / 2} H${FX} Z"/>`, 'blanc', 0, 0, 0]]); }],
+  ['Maroc', 'du Maroc', () => [fR(FX, FY, FW, FH, 'rouge'), fStar(156, 151, 46, 'vert', 30)].map((z, i) => i ? z : [z[0], z[1], FX + 34, FY + 26, 40])],
+  ['Chine', 'de la Chine', () => [fR(FX, FY, FW, FH, 'rouge'), fStar(70, 110, 28, 'jaune', 20), fStar(116, 80, 10, 'jaune', 8), fStar(132, 100, 10, 'jaune', 8), fStar(132, 128, 10, 'jaune', 8), fStar(116, 148, 10, 'jaune', 8)].map((z, i) => i ? z : [z[0], z[1], FX + FW * 0.68, FY + FH * 0.62, 60])],
+  ['Chili', 'du Chili', () => [fR(FX, FY, FW / 3, FH / 2, 'bleu', 30), fR(FX + FW / 3, FY, FW * 2 / 3, FH / 2, 'blanc'), fR(FX, FY + FH / 2, FW, FH / 2, 'rouge'), [cStar(FX + FW / 6, FY + FH / 4, 20, 8), 'blanc', 0, 0, 0]].map((z, i) => i ? z : [z[0], z[1], FX + 20, FY + 72, 22])],
+  ['Jamaïque', 'de la Jamaïque', () => { const L = FX, R = FX + FW, T = FY, B = FY + FH, cx = FX + FW / 2, cy = FY + FH / 2, d = 22;
+    return [fR(FX, FY, FW, FH, 'jaune', 26).map((v, i) => i === 2 ? cx : i === 3 ? cy : v),
+      fP([[L + d, T], [R - d, T], [cx, cy - d * 0.66]], 'vert', cx, T + 30, 60), fP([[L + d, B], [R - d, B], [cx, cy + d * 0.66]], 'vert', cx, B - 30, 60),
+      fP([[L, T + d * 0.66], [L, B - d * 0.66], [cx - d, cy]], 'noir', L + 32, cy, 30), fP([[R, T + d * 0.66], [R, B - d * 0.66], [cx + d, cy]], 'noir', R - 32, cy, 30)]; }],
+  ['Tanzanie', 'de la Tanzanie', () => { const L = FX, R = FX + FW, T = FY, B = FY + FH;
+    return [fR(FX, FY, FW, FH, 'jaune', 18).map((v, i) => i === 2 ? R - 78 : i === 3 ? T + 10 : v),
+      fP([[L, T], [R - 96, T], [L, B - 64]], 'vert', L + 50, T + 46, 50), fP([[R, B], [L + 96, B], [R, T + 64]], 'bleu', R - 50, B - 46, 50),
+      fP([[L, B - 34], [R - 60, T], [R, T], [R, T + 34], [L + 60, B], [L, B]], 'noir', FX + FW / 2, FY + FH / 2, 40)]; }],
+];
+FLAGS.forEach(([nom, de, make, extra]) => {
+  const z = make().map(r => r[1] === 'blanc' ? [r[0], 'blanc', 0, 0, 0] : r);
+  SCENES.push({ id: 'drapeau-' + nom, name: 'le drapeau ' + de, flag: nom, de, tier: 9, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 150, 28, 50],
+    ['<rect x="0" y="262" width="300" height="38"/>', 'vert', 150, 282, 60]].concat(z),
+    deco: `<rect x="10" y="40" width="10" height="236" rx="3" fill="#9e9e9e"/><circle cx="15" cy="38" r="7" fill="#fdd835"/><rect x="${FX}" y="${FY}" width="${FW}" height="${FH}" fill="none" stroke-width="3"/>` + (extra || '') });
+});
 
 // ---- les codes : à chaque couleur du dessin on donne une valeur, et chaque zone affiche une « question » qui vaut cette valeur
 const CSHAPES = ['●', '▲', '■', '★', '♥', '◆', '⬟', '✚'];
@@ -3430,17 +3501,18 @@ const CTIER = { 3: [1], 4: [1, 2], 5: [2, 3], 6: [2, 3], 7: [2, 3, 3], 8: [3] };
 let cRecent = [];
 function qColor(mode, opt = {}) {
   const tiers = opt.tier || CTIER[opt.age] || [1, 2, 3];
-  let pool = SCENES.filter(s => tiers.includes(s.tier || (s.easy ? 1 : 2)));
+  let pool = opt.flags ? SCENES.filter(s => s.flag) : SCENES.filter(s => tiers.includes(s.tier || (s.easy ? 1 : 2)));
   const fresh = pool.filter(s => !cRecent.includes(s.id)); if (fresh.length) pool = fresh;
   const sc = pick(pool); cRecent = [sc.id].concat(cRecent).slice(0, Math.min(4, Math.floor(pool.length / 2) + 1));
   return { type: 'color', key: 'col-' + sc.id, scene: sc, mode, opt,
-    say: CMODES[mode].free ? 'Choisis une couleur, puis touche le dessin pour le colorier !' : CMODES[mode].word ? 'Lis le nom de la couleur dans chaque partie du dessin, puis colorie-la !' : 'Regarde le code en bas : chaque partie du dessin a sa couleur. Choisis une couleur, puis touche les bonnes parties !' };
+    flag: sc.flag ? sc.de : null,
+    say: sc.flag ? `Colorie le drapeau ${sc.de} ! ` + (CMODES[mode].word ? 'Lis le nom des couleurs.' : 'Regarde bien le code en bas.') : CMODES[mode].free ? 'Choisis une couleur, puis touche le dessin pour le colorier !' : CMODES[mode].word ? 'Lis le nom de la couleur dans chaque partie du dessin, puis colorie-la !' : 'Regarde le code en bas : chaque partie du dessin a sa couleur. Choisis une couleur, puis touche les bonnes parties !' };
 }
 function renderColor() {
   const q = G.q, sc = q.scene, M = CMODES[q.mode], o = q.opt || {};
   // couleurs du dessin, de la plus présente à la moins présente ; on garde au plus K couleurs codées
   const cnt = {}; sc.r.forEach(r => cnt[r[1]] = (cnt[r[1]] || 0) + 1);
-  const cols = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  const cols = Object.keys(cnt).filter(c => c !== 'blanc').sort((a, b) => cnt[b] - cnt[a]);
   const K = M.free ? 0 : Math.min(o.k || 7, cols.length);
   const keep = shuffle(cols.slice(0, K));
   const vals = M.free ? [] : M.word ? keep.map(c => c) : M.vals(K, o);
@@ -3468,7 +3540,7 @@ function renderColor() {
   const pal = M.free ? CFREE.map((h, i) => `<button class="btn cpal" data-a="cpick" data-x="${h}" style="--h:${h}"><span></span></button>`).join('')
     : keep.slice().sort((a, b) => (typeof code[a] === 'number' && typeof code[b] === 'number') ? code[a] - code[b] : String(code[a]).localeCompare(String(code[b])))
       .map(c => `<button class="btn cpal" data-a="cpick" data-x="${c}" style="--h:${CPAL[c][0]}"><span></span>${M.word ? '' : `<b class="${M.dots ? 'dots' : ''}">${esc(M.code ? M.code(code[c]) : M.dots ? '•'.repeat(code[c]) : String(code[c]))}</b>`}</button>`).join('');
-  setScreen('game', shell(`<div class="prompt">${M.free ? '🎨 Colorie comme tu veux !' : M.word ? '🎨 Lis la couleur, puis colorie' : '🎨 Colorie avec le code'}</div>
+  setScreen('game', shell(`<div class="prompt">${q.flag ? '🏳️ Le drapeau ' + esc(q.flag) : M.free ? '🎨 Colorie comme tu veux !' : M.word ? '🎨 Lis la couleur, puis colorie' : '🎨 Colorie avec le code'}</div>
     <div class="colz"><div class="cbox">${svg}</div>
       <div class="cside"><div class="cpals ${M.free ? 'free' : ''}">${pal}</div>${M.free ? '<button class="btn okbtn cfin" data-a="cfin">✅ J\'ai fini</button>' : ''}</div></div>`));
   // les étiquettes trop larges sont réduites pour tenir dans leur zone
@@ -3492,7 +3564,7 @@ ACT.czone = (i, el) => {
     z.fill = C.sel; el.style.fill = CPAL[C.sel][0]; el.classList.add('cok'); sfx.click();
     const l = document.getElementById('cl' + z.i); if (l) l.classList.add('done');
     C.done++;
-    if (C.done >= C.todo) { G.forceStars = G.errors <= 2 ? 3 : G.errors <= 5 ? 2 : 1; confetti(40); later(() => success(document.querySelector('.csvg'), 'Ton coloriage est magnifique !'), 400); }
+    if (C.done >= C.todo) { G.forceStars = G.errors <= 2 ? 3 : G.errors <= 5 ? 2 : 1; confetti(40); later(() => success(document.querySelector('.csvg'), G.q.flag ? `C'est le drapeau ${G.q.flag} !` : 'Ton coloriage est magnifique !'), 400); }
     return;
   }
   z.bad++;
@@ -3531,6 +3603,7 @@ WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color:
     { age: 4, title: 'Les lettres majuscules', k: 'colo-let7', type: 'color', n: 1, gen: () => qColor('lettres', { age: 4, k: 7 }) },
     { age: 4, title: 'Les chiffres de 1 à 8', k: 'colo-ch8', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 4, k: 8, tier: [2, 3] }) },
     { age: 4, title: 'Coloriage libre géant', k: 'colo-libre3', type: 'color', n: 1, gen: () => qColor('libre', { age: 4, tier: [3] }) },
+    { age: 4, title: 'Les drapeaux : pastilles', k: 'colo-dr-past', type: 'color', n: 1, gen: () => qColor('pastilles', { age: 4, flags: 1, k: 6 }) },
     { age: 5, title: 'Les lettres minuscules', k: 'colo-min', type: 'color', n: 1, gen: () => qColor('minuscules', { age: 5, k: 6 }) },
     { age: 5, title: 'b, d, p, q', k: 'colo-bdpq', type: 'color', n: 1, gen: () => qColor('bdpq', { age: 5, k: 6 }) },
     { age: 5, title: 'Les syllabes', k: 'colo-syl', type: 'color', n: 1, gen: () => qColor('syllabes', { age: 5, k: 7 }) },
@@ -3540,6 +3613,7 @@ WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color:
     { age: 5, title: 'Additions jusqu\'à 7', k: 'colo-add7', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 6, min: 2, max: 7 }) },
     { age: 5, title: 'Les chiffres de 1 à 9', k: 'colo-ch9', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 5, k: 9 }) },
     { age: 5, title: 'Additions jusqu\'à 9', k: 'colo-add9', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 8, min: 2, max: 9, tier: [3] }) },
+    { age: 5, title: 'Les drapeaux : chiffres', k: 'colo-dr-ch', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 5, flags: 1, k: 6 }) },
     { age: 6, title: 'Le nombre d\'avant', k: 'colo-avant', type: 'color', n: 1, gen: () => qColor('avant', { age: 6, k: 8 }) },
     { age: 6, title: 'Lire les nombres', k: 'colo-lnb10', type: 'color', n: 1, gen: () => qColor('lettresnb', { age: 6, k: 8, min: 1, max: 10 }) },
     { age: 6, title: 'Additions jusqu\'à 10', k: 'colo-add10', type: 'color', n: 1, gen: () => qColor('add', { age: 6, k: 7, min: 2, max: 10 }) },
@@ -3549,6 +3623,8 @@ WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color:
     { age: 6, title: 'Trois nombres', k: 'colo-add3', type: 'color', n: 1, gen: () => qColor('add3', { age: 6, k: 8, max: 12 }) },
     { age: 6, title: 'Additions et soustractions', k: 'colo-as10', type: 'color', n: 1, gen: () => qColor('addsub', { age: 6, k: 7, max: 10 }) },
     { age: 6, title: 'Lire les couleurs', k: 'colo-mots', type: 'color', n: 1, gen: () => qColor('mots', { age: 6, k: 9 }) },
+    { age: 6, title: 'Les drapeaux : lire les couleurs', k: 'colo-dr-mots', type: 'color', n: 1, gen: () => qColor('mots', { age: 6, flags: 1, k: 7 }) },
+    { age: 6, title: 'Les drapeaux : additions', k: 'colo-dr-add', type: 'color', n: 1, gen: () => qColor('add', { age: 6, flags: 1, k: 6, min: 2, max: 10 }) },
     { age: 7, title: 'Additions jusqu\'à 20', k: 'colo-add20', type: 'color', n: 1, gen: () => qColor('add', { age: 7, k: 7, min: 8, max: 20 }) },
     { age: 7, title: 'Soustractions jusqu\'à 20', k: 'colo-sub20', type: 'color', n: 1, gen: () => qColor('sub', { age: 7, k: 7, min: 1, max: 20 }) },
     { age: 7, title: '+ et − jusqu\'à 20', k: 'colo-as20', type: 'color', n: 1, gen: () => qColor('addsub', { age: 7, k: 9, max: 20, tier: [3] }) },
@@ -3559,6 +3635,8 @@ WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color:
     { age: 7, title: 'Les couleurs en anglais', k: 'colo-en', type: 'color', n: 1, gen: () => qColor('anglais', { age: 7, k: 9 }) },
     { age: 7, title: 'Tables de 2, 5 et 10', k: 'colo-mul2510', type: 'color', n: 1, gen: () => qColor('mul', { age: 7, k: 7, t: [2, 5, 10] }) },
     { age: 7, title: 'Tables de 3 et 4', k: 'colo-mul34', type: 'color', n: 1, gen: () => qColor('mul', { age: 7, k: 8, t: [3, 4] }) },
+    { age: 7, title: 'Les drapeaux en anglais', k: 'colo-dr-en', type: 'color', n: 1, gen: () => qColor('anglais', { age: 7, flags: 1, k: 7 }) },
+    { age: 7, title: 'Les drapeaux : soustractions', k: 'colo-dr-sub', type: 'color', n: 1, gen: () => qColor('sub', { age: 7, flags: 1, k: 6, min: 1, max: 20 }) },
     { age: 8, title: 'Tables de 2 à 5', k: 'colo-mul25', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 7, t: [2, 3, 4, 5] }) },
     { age: 8, title: 'Tables de 6 à 9', k: 'colo-mul69', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 7, t: [6, 7, 8, 9] }) },
     { age: 8, title: 'Toutes les tables', k: 'colo-mul210', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 9, t: [2, 3, 4, 5, 6, 7, 8, 9, 10] }) },
@@ -3568,6 +3646,8 @@ WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color:
     { age: 8, title: 'Les nombres en lettres', k: 'colo-nbl', type: 'color', n: 1, gen: () => qColor('lettresnb', { age: 8, k: 7 }) },
     { age: 8, title: 'Le grand mélange', k: 'colo-mix', type: 'color', n: 1, gen: () => qColor('melange', { age: 8, k: 8 }) },
     { age: 8, title: 'Le super mélange', k: 'colo-mix2', type: 'color', n: 1, gen: () => qColor('melange', { age: 8, k: 10 }) },
+    { age: 8, title: 'Les drapeaux : tables', k: 'colo-dr-mul', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, flags: 1, k: 6, t: [2, 3, 4, 5, 6, 7, 8, 9] }) },
+    { age: 8, title: 'Les drapeaux : divisions', k: 'colo-dr-div', type: 'color', n: 1, gen: () => qColor('div', { age: 8, flags: 1, k: 6 }) },
 ] });
 
 // Ordre de l'accueil : du plus important (bases de maternelle) au moins important
@@ -4033,6 +4113,7 @@ const EXPLAIN = {
   memoire: [[/./, 'Retourne deux cartes. Si elles vont ensemble, c\'est une paire et elles restent ouvertes ! Sinon, elles se referment : retiens bien où elles sont.', '🃏 + 🃏 = ✅']],
   puzzles: [[/./, 'Fais glisser chaque pièce à la bonne place pour reconstruire l\'image. Regarde les couleurs et les bords pour t\'aider !', '🧩 ➜ 🖼️']],
   coloriage: [
+    [/drapeaux/, 'Chaque pays a son drapeau, avec ses couleurs à lui. Colorie chaque partie du drapeau avec la bonne couleur, grâce au code. À la fin, tu découvriras de quel pays il s\'agit !', '🇫🇷 🇧🇪 🇮🇹 🇯🇵'],
     [/pastilles/, 'Dans chaque partie du dessin, il y a une petite pastille de couleur. Choisis la même couleur en bas, puis touche la partie pour la colorier !', '🔴 ➜ 🔴'],
     [/voyelles/, 'Les voyelles sont A, E, I, O, U et Y. Chaque voyelle a sa couleur dans le code : trouve-la et colorie !', 'A = 🔴 · O = 🔵'],
     [/b, d, p, q/, 'Attention, ces lettres se ressemblent ! Le b a le ventre à droite, le d à gauche, le p en bas à droite, le q en bas à gauche. Regarde bien avant de colorier !', 'b d p q'],
