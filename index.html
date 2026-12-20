@@ -148,6 +148,9 @@ textarea.inp{min-height:24vmin;font-size:4.6vmin;resize:vertical;display:block}
 .fbk{display:flex;gap:2vmin;flex-wrap:wrap;margin:1vmin 0 2vmin}
 .fbk .btn.sel{outline:.7vmin solid var(--c,#ff8a3d)}
 .fbl{font-size:3.4vmin;opacity:.85;border-left:.8vmin solid #ffcc80;padding-left:2vmin;margin:1.4vmin 0}
+.fbrep{margin:1.2vmin 0 0 1vmin;padding:1.4vmin 2vmin;background:#e8f5e9;border-radius:2vmin;border-left:.8vmin solid #66bb6a;opacity:1;color:#1b5e20}
+.fbnew{display:inline-block;background:#ff5252;color:#fff;border-radius:2vmin;padding:.2vmin 1.4vmin;font-size:.85em}
+.fbre{font-size:3.4vmin;background:#fff3e0;border-radius:2vmin;padding:1vmin 2vmin;display:flex;align-items:center;gap:2vmin;justify-content:space-between}
 .inp{width:100%;font:inherit;font-size:6vmin;padding:2vmin 3vmin;border-radius:3vmin;border:.6vmin solid #ffcc80;outline:0;-webkit-user-select:text;user-select:text}
 .pick{display:flex;flex-wrap:wrap;gap:2vmin}
 .pick .btn{min-width:13vmin;height:13vmin;font-size:7vmin}
@@ -460,7 +463,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.3.4', APP_CODE = 26;
+const APP_VERSION = '5.4', APP_CODE = 27;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -3920,7 +3923,7 @@ function parentScreen() {
       <div class="updres" id="updres">${swWaiting ? updReadyHtml() : ''}</div>
       ${installSection()}
       <h3>💬 Votre avis</h3>
-      <div class="prow"><span style="flex:1">Une idée, un problème, un exercice à améliorer ? Écrivez-nous : vos commentaires aident à rendre Mat Learning meilleure.</span><button class="btn okbtn" data-a="feedback">Écrire</button></div>
+      <div class="prow"><span style="flex:1">Une idée, un problème, un exercice à améliorer ? Écrivez-nous : vos commentaires aident à rendre Mat Learning meilleure.${fbUnread() ? ` <b class="fbnew">📩 ${fbUnread()} nouvelle${fbUnread() > 1 ? 's' : ''} réponse${fbUnread() > 1 ? 's' : ''}</b>` : ''}</span><button class="btn okbtn" data-a="feedback">Écrire</button></div>
       <h3>Réglages</h3>
       <div class="prow"><span style="flex:1">🗣️ Voix</span><button class="btn" data-a="tVoice">${db.voice ? 'Activée' : 'Coupée'}</button></div>
       <div class="prow"><span style="flex:1">🔔 Sons</span><button class="btn" data-a="tSound">${db.sound ? 'Activés' : 'Coupés'}</button></div>
@@ -4014,7 +4017,8 @@ const FB_KINDS = [['idee', '💡', 'Idée'], ['bug', '🐞', 'Problème'], ['exo
 let fb = null;
 ACT.feedback = () => {
   sfx.click();
-  fb = fb || { kind: 'idee', text: '', who: '' };
+  fb = fb || { kind: 'idee', text: '', who: '', mail: '' };
+  if (screen !== 'feedback') { fbSeenView = {}; for (const c of db.feedback || []) fbSeenView[c.id] = c.seen || 0; fbCheckReplies(false); }
   const last = G && G.w && G.lv ? `${G.w.name} — ${G.lv.title}` : '';
   const mine = (db.feedback || []).slice(-5).reverse();
   setScreen('feedback', `<div class="screen">
@@ -4022,31 +4026,38 @@ ACT.feedback = () => {
     <div class="panel">
       <h3>De quoi voulez-vous parler ?</h3>
       <div class="fbk">${FB_KINDS.map(k => `<button class="btn ${fb.kind === k[0] ? 'sel' : ''}" data-a="fbKind" data-x="${k[0]}">${k[1]} ${k[2]}</button>`).join('')}</div>
+      ${fb.re ? `<div class="fbre">↩️ Vous répondez à Matsuké (avis Réf. <b>${esc(fb.re)}</b>) <button class="btn" data-a="fbReCancel">✖️</button></div>` : ''}
       <h3>Votre message</h3>
       <textarea id="fbtext" class="inp" maxlength="1500" placeholder="Écrivez ici… (par exemple : l'exercice des syllabes est trop difficile à 4 ans)">${esc(fb.text)}</textarea>
       ${last ? `<label class="prow" style="font-size:3.6vmin"><input type="checkbox" id="fblast" checked style="width:4vmin;height:4vmin"> <span>Joindre le dernier exercice joué : <b>${esc(last)}</b></span></label>` : ''}
       <h3>Votre prénom ou pseudo (facultatif)</h3>
       <input id="fbwho" class="inp" maxlength="30" placeholder="Facultatif" value="${esc(fb.who)}" autocomplete="off">
-      <p style="font-size:3.2vmin;opacity:.8">📨 Le message est envoyé directement par Mat Learning. Sans internet, il est gardé et envoyé automatiquement plus tard. Aucune information sur les enfants n'est jointe, seulement la version de l'appli et le type d'appareil.</p>
+      <h3>Votre e-mail (facultatif)</h3>
+      <input id="fbmail" class="inp" type="email" maxlength="80" placeholder="Pour recevoir aussi la réponse par e-mail" value="${esc(fb.mail)}" autocomplete="off">
+      <p style="font-size:3.2vmin;opacity:.8">📨 Le message est envoyé directement par Mat Learning. Sans internet, il est gardé et envoyé automatiquement plus tard. Aucune information sur les enfants n'est jointe, seulement la version de l'appli et le type d'appareil.<br>💬 Matsuké peut vous répondre : la réponse apparaît ici, sous votre commentaire (et par e-mail si vous en avez laissé un).</p>
       <div class="prow"><button class="btn okbtn" data-a="fbSend" style="flex:1">📨 Envoyer mon avis</button></div>
-      ${mine.length ? `<h3>Mes derniers commentaires</h3>${mine.map(c => `<div class="fbl">${esc(c.date)} — ${esc(c.kind)} — ${!c.id ? '✉️ par e-mail' : c.sent ? '✅ envoyé' : '⏳ en attente d\'envoi'}<br>${esc(c.text)}</div>`).join('')}` : ''}
+      ${mine.length ? `<h3>Mes derniers commentaires</h3>${mine.map(fbItem).join('')}` : ''}
     </div></div>`);
+  fbMarkSeen();
 };
-const fbRead = () => { const t = document.getElementById('fbtext'), w = document.getElementById('fbwho'); if (t) fb.text = t.value; if (w) fb.who = w.value; };
+let fbSeenView = {};
+const fbRead = () => { const t = document.getElementById('fbtext'), w = document.getElementById('fbwho'), m = document.getElementById('fbmail'); if (t) fb.text = t.value; if (w) fb.who = w.value; if (m) fb.mail = m.value; };
 ACT.fbKind = k => { fbRead(); fb.kind = k; ACT.feedback(); };
 function fbMessage() {
   fbRead();
   const k = FB_KINDS.find(x => x[0] === fb.kind) || FB_KINDS[0], lastBox = document.getElementById('fblast');
-  const lines = [fb.text.trim(), '', '—', `Type : ${k[2]}`];
+  const lines = [fb.text.trim(), '', '—', `Réf. : ${fb.ref}   (pour répondre : lancer « Répondre aux avis » sur le PC)`, `Type : ${k[2]}`];
+  if (fb.re) lines.push(`En réponse à : Réf. ${fb.re}`);
+  if (fb.mail.trim()) lines.push(`E-mail : ${fb.mail.trim()}`);
   if (lastBox && lastBox.checked && G && G.w && G.lv) lines.push(`Dernier exercice : ${G.w.name} — ${G.lv.title} (${G.lv.age} ans)`);
   if (fb.who.trim()) lines.push(`De : ${fb.who.trim()}`);
   lines.push(`Version : Mat Learning ${APP_VERSION} — ${PLATFORM}`, `Date : ${new Date().toLocaleDateString('fr-FR')}`);
-  return { k, subject: `[Mat Learning] ${k[2]}`, body: lines.join('\n') };
+  return { k, subject: `[Mat Learning] ${fb.re ? 'Re: ' : ''}${k[2]} — Réf. ${fb.ref}`, body: lines.join('\n') };
 }
 // Envoi interne : chaque avis va dans une file (db.fbQueue), envoyée tout de suite ou dès que l'appareil a internet
 async function fbPost(it) {
   const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ access_key: FEEDBACK_KEY, subject: it.subject, from_name: 'Mat Learning', name: it.who || 'Anonyme', message: it.body }) });
+    body: JSON.stringify(Object.assign({ access_key: FEEDBACK_KEY, subject: it.subject, from_name: 'Mat Learning', name: it.who || 'Anonyme', message: it.body }, it.mail ? { email: it.mail } : {})) });
   let j = {}; try { j = await r.json(); } catch (e) { }
   if (!r.ok || !j.success) throw new Error(j.message || ('HTTP ' + r.status));
 }
@@ -4069,11 +4080,14 @@ async function fbFlush() {
 window.addEventListener('online', () => fbFlush());
 setTimeout(() => fbFlush(), 5000);
 ACT.fbSend = async () => {
-  const m = fbMessage();
+  fbRead();
   if (!fb.text.trim()) { toast('Écrivez d\'abord votre message ✏️'); return; }
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  db.feedback = (db.feedback || []).concat([{ id, date: new Date().toLocaleDateString('fr-FR'), kind: m.k[1] + ' ' + m.k[2], text: fb.text.trim().slice(0, 300), sent: false }]).slice(-20);
-  db.fbQueue = (db.fbQueue || []).concat([{ id, subject: m.subject, body: m.body, who: fb.who.trim() }]).slice(-30);
+  const mail = fb.mail.trim();
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { toast('Cette adresse e-mail ne semble pas correcte 📧'); return; }
+  const id = fbNewRef(); fb.ref = id;
+  const m = fbMessage();
+  db.feedback = (db.feedback || []).concat([{ id, date: new Date().toLocaleDateString('fr-FR'), kind: m.k[1] + ' ' + m.k[2], text: fb.text.trim().slice(0, 300), sent: false, re: fb.re || '' }]).slice(-20);
+  db.fbQueue = (db.fbQueue || []).concat([{ id, subject: m.subject, body: m.body, who: fb.who.trim(), mail }]).slice(-30);
   save(); fb = null;
   const b = document.querySelector('[data-a=fbSend]'); if (b) { b.disabled = true; b.textContent = '⏳ Envoi…'; }
   await fbFlush();
@@ -4081,6 +4095,53 @@ ACT.fbSend = async () => {
   toast(ok ? 'Merci ! Votre avis est bien envoyé ✅' : 'Pas de connexion : votre avis sera envoyé automatiquement plus tard 📨');
   ACT.feedback();
 };
+
+/* ---------- réponses de Matsuké aux commentaires ----------
+   Matsuké répond depuis le PC (outil « Répondre aux avis ») : les réponses sont publiées dans reponses.json
+   sur le site, rangées par référence d'avis (ex. « K7Q2M9XA »). L'appli ne télécharge que ce fichier
+   et n'affiche que les réponses aux avis envoyés depuis cet appareil. */
+function fbNewRef() {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint32Array(8);
+  (window.crypto || window.msCrypto).getRandomValues(r);
+  return Array.from(r, x => A[x % A.length]).join('');
+}
+const fbUnread = () => (db.feedback || []).reduce((n, c) => n + Math.max(0, (c.replies || []).length - (c.seen || 0)), 0);
+function fbItem(c) {
+  const st = !c.id ? '✉️ par e-mail' : c.sent ? '✅ envoyé' : '⏳ en attente d\'envoi';
+  const sv = c.id in fbSeenView ? fbSeenView[c.id] : (c.seen || 0);
+  const reps = (c.replies || []).map((r, i) => `<div class="fbrep">${i >= sv ? '<b class="fbnew">Nouveau</b> ' : ''}💬 <b>Réponse de Matsuké</b> — ${esc(r.date || '')}<br>${esc(r.text)}</div>`).join('');
+  const ref = c.id && c.id.length === 8 ? ` — Réf. ${esc(c.id)}` : '';
+  return `<div class="fbl">${esc(c.date)} — ${esc(c.kind)} — ${st}${ref}${c.re ? ` — ↩️ réponse à ${esc(c.re)}` : ''}<br>${esc(c.text)}${reps}
+    ${c.replies && c.replies.length ? `<div class="prow" style="margin-top:1vmin"><button class="btn" data-a="fbReply" data-x="${esc(c.id)}">↩️ Répondre à Matsuké</button></div>` : ''}</div>`;
+}
+let fbChecking = false;
+async function fbCheckReplies(show) {
+  const ids = (db.feedback || []).filter(c => c.id && c.sent).map(c => c.id);
+  if (fbChecking || !ids.length || !UPDATE_URL) return 0;
+  fbChecking = true; let fresh = 0;
+  try {
+    const r = await fetch(UPDATE_URL + 'reponses.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return 0;
+    const all = await r.json();
+    for (const c of db.feedback) {
+      const got = c.id && Array.isArray(all[c.id]) ? all[c.id].filter(x => x && x.text) : null;
+      if (!got) continue;
+      const before = (c.replies || []).length;
+      c.replies = got.map(x => ({ date: String(x.date || ''), text: String(x.text).slice(0, 2000) }));
+      if (c.seen > c.replies.length) c.seen = c.replies.length;
+      fresh += Math.max(0, c.replies.length - before);
+    }
+    save();
+  } catch (e) { return 0; } finally { fbChecking = false; }
+  if (screen === 'feedback') ACT.feedback();
+  else if (fbUnread() && (fresh || show)) { toast('📩 Matsuké a répondu à votre avis ! (Espace parents → Votre avis)'); if (screen === 'parent') parentScreen(); }
+  return fresh;
+}
+setTimeout(() => fbCheckReplies(true), 7000);
+window.addEventListener('online', () => setTimeout(() => fbCheckReplies(false), 3000));
+ACT.fbReply = id => { fbRead(); fb.re = id; fb.kind = 'question'; ACT.feedback(); const t = document.getElementById('fbtext'); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); } };
+ACT.fbReCancel = () => { fbRead(); fb.re = ''; ACT.feedback(); };
+function fbMarkSeen() { let ch = false; for (const c of db.feedback || []) if ((c.replies || []).length > (c.seen || 0)) { c.seen = c.replies.length; ch = true; } if (ch) save(); }
 
 /* ---------- rotation de la tablette ---------- */
 let rsT = null;
