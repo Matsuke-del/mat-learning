@@ -1,6 +1,6 @@
 {
- "version": "5.4",
- "code": 27,
- "notes": "Matsuké peut maintenant répondre à vos avis : la réponse apparaît dans Espace parents → Votre avis (et par e-mail si vous laissez votre adresse). Vous pouvez lui répondre à votre tour.",
+ "version": "5.4.1",
+ "code": 28,
+ "notes": "Les réponses de Matsuké à vos avis sont maintenant chiffrées : seul l'appareil qui a envoyé l'avis peut les lire.",
  "apk": "MatLearning.apk"
 }
