@@ -1,6 +1,6 @@
 {
- "version": "5.10",
- "code": 40,
- "notes": "Le monde Coloriages magiques revient : 12 nouveaux coloriages « image cachée » (chaton, lapin, ourson, cochon, chiot, grenouille, panda, pingouin, renard, hibou, lion, bébé tigre), avec un numéro pour chaque couleur, et les drapeaux.",
+ "version": "5.10.1",
+ "code": 41,
+ "notes": "Appli allégée : les anciennes images de coloriage qui ne servaient plus sont retirées.",
  "apk": "MatLearning.apk"
 }
