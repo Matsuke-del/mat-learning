@@ -428,7 +428,8 @@ h1.title,.wtitle,.result h2{font-weight:700}
 .csvg .clabs{pointer-events:none}
 .csvg .clab{font:700 13px Fredoka,sans-serif;fill:#333;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;transition:opacity .3s}
 .csvg .clab circle{fill:#333;stroke:#fff;stroke-width:1px}
-.csvg .clab.done{opacity:.18}
+.csvg .clab.done,.csvg .cdot.done{opacity:.18}
+.csvg .cdot{stroke:#333;stroke-width:1.5}
 .cside{display:flex;flex-direction:column;align-items:center;gap:2vmin;max-height:100%;overflow:auto;padding:1vmin}
 .cpals{display:grid;grid-template-columns:repeat(2,auto);gap:1.6vmin 2.4vmin}
 .cpals.free{grid-template-columns:repeat(3,auto)}
@@ -487,7 +488,7 @@ const Native = window.Android || null;
 /* ---------- version, mises à jour, avis ----------
    UPDATE_URL : adresse du site (GitHub Pages) où sont publiés version.json, l'appli web et l'APK.
    FEEDBACK_KEY : clé Web3Forms ; les avis arrivent par e-mail chez Matsuké (l'adresse n'apparaît pas dans l'appli). */
-const APP_VERSION = '5.5', APP_CODE = 31;
+const APP_VERSION = '5.6', APP_CODE = 32;
 const UPDATE_URL = 'https://matsuke-del.github.io/mat-learning/';
 // Clé Web3Forms (web3forms.com) : les avis sont envoyés par l'appli et arrivent dans la boîte e-mail de Matsuké.
 const FEEDBACK_KEY = '9781afd1-9b6b-4a0f-b958-f45d2fd812cd';
@@ -3222,7 +3223,7 @@ const SCENES = [
     ['<polygon points="220,152 240,164 240,190 220,202 198,190 198,164"/>', 'orange', 219, 180, 30],
     [cFlower(36, 262, 18, 5), 'rose', 36, 262, 14]],
     deco: '<g stroke-width="2.5">' + cRays(262, 44, 27, 37) + '</g><circle cx="272" cy="152" r="4" fill="#222"/><path d="M278,164 Q284,166 287,161" fill="none"/>' },
-  { id: 'chat', name: 'le chat', r: [
+  { id: 'chat', name: 'le chat', tier: 3, r: [
     ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 230, 120, 40],
     ['<circle cx="44" cy="44" r="25"/>', 'jaune', 44, 46, 38],
     [cCloud(150, 44, 0.9), 'gris', 152, 44, 40],
@@ -3250,6 +3251,139 @@ const SCENES = [
     ['<rect x="112" y="196" width="76" height="13" rx="6"/>', 'rouge', 132, 203, 20],
     ['<circle cx="150" cy="214" r="9"/>', 'jaune', 150, 215, 12]],
     deco: '<g stroke-width="2.5">' + cRays(44, 44, 30, 41) + '</g><path d="M110,118 L104,90 L130,108 Z M190,118 L196,90 L170,108 Z" fill="#f8bbd0" stroke-width="1.5"/><circle cx="130" cy="148" r="8" fill="#222"/><circle cx="170" cy="148" r="8" fill="#222"/><circle cx="132" cy="145" r="2.5" fill="#fff" stroke="none"/><circle cx="172" cy="145" r="2.5" fill="#fff" stroke="none"/><path d="M144,162 L156,162 L150,169 Z" fill="#f06292"/><path d="M150,169 Q150,178 140,178 M150,169 Q150,178 160,178 M78,158 L106,163 M78,172 L106,170 M222,158 L194,163 M222,172 L194,170" fill="none" stroke-width="1.5"/><path d="M253,44 V78" fill="none" stroke-width="5"/><path d="M250,40 Q244,26 238,24 M256,40 Q262,26 268,24" fill="none" stroke-width="1.5"/>' },
+  { id: 'chateau', name: 'le château', tier: 3, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 276, 84, 30],
+    ['<circle cx="34" cy="34" r="20"/>', 'jaune', 34, 36, 30],
+    [cCloud(112, 38, 0.55), 'gris', 112, 36, 26],
+    ['<rect x="0" y="240" width="300" height="60"/>', 'vert', 42, 288, 40],
+    ['<path d="M0,256 Q150,244 300,256 V276 Q150,264 0,276 Z"/>', 'bleu', 98, 262, 30],
+    ['<rect x="126" y="246" width="48" height="32"/>', 'marron', 150, 266, 36],
+    ['<rect x="122" y="84" width="56" height="70"/>', 'violet', 150, 140, 30],
+    ['<rect x="38" y="112" width="54" height="138"/>', 'rose', 65, 232, 34],
+    ['<rect x="208" y="112" width="54" height="138"/>', 'rose', 235, 232, 34],
+    ['<path d="M92,250 V140 H104 V152 H118 V140 H132 V152 H146 V140 H154 V152 H168 V140 H182 V152 H196 V140 H208 V250 Z"/>', 'gris', 108, 200, 26],
+    ['<polygon points="30,114 100,114 65,56"/>', 'bleu', 65, 98, 30],
+    ['<polygon points="200,114 270,114 235,56"/>', 'bleu', 235, 98, 30],
+    ['<polygon points="114,86 186,86 150,24"/>', 'rouge', 150, 70, 34],
+    ['<polygon points="66,30 88,38 66,46"/>', 'jaune', 73, 38, 12],
+    ['<polygon points="236,30 258,38 236,46"/>', 'jaune', 243, 38, 12],
+    ['<polygon points="151,2 174,10 151,18"/>', 'orange', 158, 10, 12],
+    ['<path d="M128,250 V218 A22,22 0 0,1 172,218 V250 Z"/>', 'marron', 150, 232, 30],
+    ['<path d="M56,168 V150 A9,9 0 0,1 74,150 V168 Z"/>', 'jaune', 65, 159, 14],
+    ['<path d="M56,206 V188 A9,9 0 0,1 74,188 V206 Z"/>', 'jaune', 65, 197, 14],
+    ['<path d="M226,168 V150 A9,9 0 0,1 244,150 V168 Z"/>', 'jaune', 235, 159, 14],
+    ['<path d="M226,206 V188 A9,9 0 0,1 244,188 V206 Z"/>', 'jaune', 235, 197, 14],
+    ['<circle cx="150" cy="108" r="12"/>', 'jaune', 150, 110, 18],
+    ['<circle cx="190" cy="186" r="11"/>', 'jaune', 190, 188, 16],
+    [cCloud(34, 262, 0.62), 'vert', 30, 256, 24],
+    [cCloud(270, 262, 0.62), 'vert', 268, 256, 24]],
+    deco: '<g stroke-width="2.5">' + cRays(34, 34, 25, 34) + '</g><path d="M65,30 V56 M235,30 V56 M151,2 V24" fill="none"/><circle cx="162" cy="238" r="2.5" fill="#333"/><circle cx="138" cy="238" r="2.5" fill="#333"/>' },
+  { id: 'train', name: 'le train', tier: 3, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 120, 30, 40],
+    ['<circle cx="270" cy="34" r="20"/>', 'jaune', 270, 36, 30],
+    [cCloud(206, 46, 0.7), 'gris', 206, 44, 30],
+    ['<polygon points="-40,214 40,66 120,214"/>', 'vert', 40, 96, 20],
+    ['<polygon points="140,214 215,58 290,214"/>', 'vert', 215, 100, 24],
+    ['<rect x="0" y="214" width="300" height="86"/>', 'jaune', 150, 262, 60],
+    [cCloud(152, 98, 0.42), 'gris', 152, 94, 22],
+    [cCloud(124, 68, 0.5), 'gris', 124, 64, 26],
+    [cCloud(86, 40, 0.58), 'gris', 86, 36, 30],
+    ['<rect x="140" y="116" width="18" height="32"/>', 'marron', 149, 134, 14],
+    ['<rect x="88" y="144" width="80" height="48" rx="6"/>', 'bleu', 108, 176, 26],
+    ['<rect x="36" y="118" width="56" height="74"/>', 'rouge', 64, 176, 30],
+    ['<rect x="30" y="108" width="68" height="13" rx="4"/>', 'marron', 64, 114, 30],
+    ['<rect x="50" y="130" width="28" height="26"/>', 'ciel', 64, 143, 22],
+    ['<circle cx="62" cy="202" r="15"/>', 'violet', 62, 203, 22],
+    ['<circle cx="108" cy="204" r="13"/>', 'violet', 108, 205, 20],
+    ['<circle cx="148" cy="204" r="13"/>', 'violet', 148, 205, 20],
+    ['<rect x="182" y="146" width="64" height="46"/>', 'orange', 214, 176, 40],
+    ['<rect x="186" y="122" width="26" height="24"/>', 'jaune', 199, 134, 20],
+    ['<rect x="216" y="116" width="26" height="30"/>', 'vert', 229, 131, 20],
+    ['<circle cx="198" cy="204" r="12"/>', 'violet', 198, 205, 18],
+    ['<circle cx="230" cy="204" r="12"/>', 'violet', 230, 205, 18],
+    ['<rect x="254" y="146" width="60" height="46"/>', 'rose', 276, 176, 30],
+    ['<circle cx="270" cy="204" r="12"/>', 'violet', 270, 205, 18]],
+    deco: '<g stroke-width="2.5">' + cRays(270, 34, 25, 34) + '</g><path d="M0,218 H300 M0,226 H300" fill="none"/><path d="M14,218 V226 M44,218 V226 M74,218 V226 M104,218 V226 M134,218 V226 M164,218 V226 M194,218 V226 M224,218 V226 M254,218 V226 M284,218 V226 M168,176 H182 M246,176 H254" fill="none" stroke-width="2"/>' },
+  { id: 'hibou', name: 'le hibou', tier: 3, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 40, 120, 40],
+    ['<circle cx="240" cy="62" r="34"/>', 'jaune', 236, 70, 36],
+    [cCloud(262, 98, 0.6), 'gris', 262, 94, 26],
+    [cStar(40, 40, 18, 8), 'jaune', 40, 43, 13],
+    [cStar(120, 24, 14, 6), 'jaune', 120, 27, 10],
+    [cStar(268, 168, 15, 7), 'jaune', 268, 171, 11],
+    ['<polygon points="92,98 86,52 120,82"/>', 'orange', 98, 80, 12],
+    ['<polygon points="188,98 194,52 160,82"/>', 'orange', 182, 80, 12],
+    ['<ellipse cx="140" cy="160" rx="62" ry="74"/>', 'orange', 140, 104, 34],
+    ['<ellipse cx="140" cy="186" rx="38" ry="46"/>', 'jaune', 140, 222, 34],
+    ['<ellipse cx="86" cy="174" rx="20" ry="46" transform="rotate(14 86 174)"/>', 'marron', 84, 180, 20],
+    ['<ellipse cx="194" cy="174" rx="20" ry="46" transform="rotate(-14 194 174)"/>', 'marron', 196, 180, 20],
+    ['<circle cx="116" cy="134" r="23"/>', 'ciel', 104, 120, 12],
+    ['<circle cx="164" cy="134" r="23"/>', 'ciel', 176, 120, 12],
+    ['<polygon points="132,152 148,152 140,168"/>', 'rouge', 140, 157, 10],
+    ['<path d="M0,240 Q150,214 300,228 L300,246 Q150,232 0,258 Z"/>', 'marron', 40, 246, 30],
+    ['<ellipse cx="250" cy="216" rx="24" ry="11" transform="rotate(-20 250 216)"/>', 'vert', 250, 216, 26],
+    ['<ellipse cx="34" cy="226" rx="24" ry="11" transform="rotate(20 34 226)"/>', 'vert', 34, 226, 26],
+    ['<ellipse cx="210" cy="250" rx="22" ry="10" transform="rotate(25 210 250)"/>', 'vert', 210, 250, 24]],
+    deco: '<circle cx="116" cy="134" r="10" fill="#fff"/><circle cx="164" cy="134" r="10" fill="#fff"/><circle cx="118" cy="134" r="6" fill="#222"/><circle cx="162" cy="134" r="6" fill="#222"/><path d="M122,176 q6,6 12,0 q6,6 12,0 M116,192 q6,6 12,0 q6,6 12,0 q6,6 12,0 M122,208 q6,6 12,0 q6,6 12,0" fill="none" stroke-width="1.5"/><path d="M118,232 l-4,8 M124,232 v9 M130,232 l4,8 M150,232 l-4,8 M156,232 v9 M162,232 l4,8" fill="none" stroke="#e65100" stroke-width="2.5"/>' },
+  { id: 'fondmarin', name: 'le fond de la mer', tier: 3, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'bleu', 150, 20, 40],
+    ['<path d="M0,246 Q80,228 160,244 T300,240 V300 H0 Z"/>', 'jaune', 150, 286, 60],
+    ['<path d="M18,250 C8,214 36,196 24,162 C20,148 40,140 44,152 C52,178 34,198 48,250 Z"/>', 'vert', 32, 214, 18],
+    ['<path d="M270,246 C260,214 288,198 276,168 C272,154 292,148 296,160 C304,184 286,200 298,246 Z"/>', 'vert', 284, 214, 16],
+    ['<path d="M96,250 C88,226 104,214 98,196 C96,186 108,182 110,190 C114,206 104,222 112,250 Z"/>', 'vert', 104, 232, 12],
+    ['<path d="M200,246 L196,210 L182,196 L188,190 L200,202 L202,180 L210,180 L210,204 L224,190 L230,196 L214,212 L212,246 Z"/>', 'rose', 206, 226, 14],
+    ['<path d="M56,250 L52,222 L42,212 L48,206 L56,214 L58,198 L66,198 L66,216 L76,208 L80,214 L70,224 L68,250 Z"/>', 'orange', 61, 236, 12],
+    ['<ellipse cx="250" cy="256" rx="28" ry="16"/>', 'gris', 250, 258, 34],
+    ['<ellipse cx="140" cy="262" rx="20" ry="11"/>', 'gris', 140, 263, 26],
+    [cStar(176, 270, 17, 7), 'orange', 176, 272, 12],
+    [cFlower(24, 274, 14, 5), 'rose', 24, 274, 12],
+    ['<polygon points="58,96 30,76 30,116"/>', 'orange', 40, 96, 14],
+    ['<ellipse cx="90" cy="96" rx="38" ry="24"/>', 'orange', 98, 106, 22],
+    ['<polygon points="250,70 278,50 278,90"/>', 'violet', 266, 70, 12],
+    ['<ellipse cx="216" cy="70" rx="36" ry="22"/>', 'violet', 222, 74, 26],
+    ['<polygon points="180,150 202,136 202,164"/>', 'rouge', 194, 150, 10],
+    ['<ellipse cx="156" cy="150" rx="28" ry="17"/>', 'jaune', 160, 154, 22],
+    ['<ellipse cx="150" cy="214" rx="24" ry="14"/>', 'rouge', 150, 218, 26],
+    ['<circle cx="118" cy="200" r="10"/>', 'rouge', 118, 202, 14],
+    ['<circle cx="182" cy="200" r="10"/>', 'rouge', 182, 202, 14],
+    ['<circle cx="132" cy="48" r="11"/>', 'ciel', 132, 50, 16],
+    ['<circle cx="150" cy="78" r="8"/>', 'ciel', 150, 80, 12],
+    ['<circle cx="40" cy="160" r="10"/>', 'ciel', 40, 162, 14]],
+    deco: '<circle cx="110" cy="90" r="4" fill="#222"/><circle cx="238" cy="64" r="4" fill="#222"/><circle cx="170" cy="146" r="3" fill="#222"/><circle cx="142" cy="208" r="2.5" fill="#222"/><circle cx="158" cy="208" r="2.5" fill="#222"/><path d="M130,222 l-10,10 M136,226 l-6,10 M170,222 l10,10 M164,226 l6,10" fill="none" stroke-width="2"/><path d="M80,74 Q88,96 80,118" fill="none" stroke-width="2"/>' },
+  { id: 'paon', name: 'le paon', tier: 3, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 26, 26, 30],
+    ['<rect x="0" y="252" width="300" height="48"/>', 'vert', 150, 282, 60],
+  ].concat(...range(0, 8).map(i => { const a = Math.PI * (1.08 + i * 0.105), cx = 150 + 84 * Math.cos(a), cy = 212 + 84 * Math.sin(a), ex = 150 + 118 * Math.cos(a), ey = 212 + 118 * Math.sin(a), lx = 150 + 93 * Math.cos(a), ly = 212 + 93 * Math.sin(a), deg = (a * 180 / Math.PI + 90).toFixed(1);
+    return [[`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="16" ry="58" transform="rotate(${deg} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, i % 2 ? 'vert' : 'jaune', lx, ly, 18],
+      [`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="12"/>`, i % 2 ? 'bleu' : 'violet', ex, ey + 1, 16]]; })).concat([
+    ['<ellipse cx="150" cy="200" rx="27" ry="42"/>', 'bleu', 150, 214, 30],
+    ['<circle cx="150" cy="146" r="17"/>', 'bleu', 150, 150, 18],
+    [cFlower(36, 262, 16, 5), 'rose', 36, 262, 12],
+    [cFlower(266, 266, 16, 5), 'rouge', 266, 266, 12]]),
+    deco: '<polygon points="164,144 180,148 164,152" fill="#fb8c00"/><circle cx="155" cy="142" r="3.5" fill="#222"/><path d="M150,129 L142,112 M150,129 L150,110 M150,129 L158,112" fill="none" stroke-width="1.5"/><circle cx="142" cy="110" r="3" fill="#1e88e5"/><circle cx="150" cy="108" r="3" fill="#1e88e5"/><circle cx="158" cy="110" r="3" fill="#1e88e5"/><path d="M140,240 V256 M160,240 V256" fill="none" stroke="#e65100" stroke-width="3"/>' },
+  { id: 'mandala', name: 'le mandala fleur', tier: 3, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'ciel', 22, 22, 26]]
+    .concat(range(0, 11).map(i => { const a = i * Math.PI / 6, cx = 150 + 112 * Math.cos(a), cy = 150 + 112 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
+      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="30" ry="17" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, i % 2 ? 'orange' : 'rouge', 150 + 120 * Math.cos(a), 150 + 120 * Math.sin(a), 24]; }))
+    .concat(range(0, 7).map(i => { const a = i * Math.PI / 4 + Math.PI / 8, cx = 150 + 74 * Math.cos(a), cy = 150 + 74 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
+      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="28" ry="19" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, i % 2 ? 'bleu' : 'violet', 150 + 78 * Math.cos(a), 150 + 78 * Math.sin(a), 26]; }))
+    .concat([['<circle cx="150" cy="150" r="48"/>', 'jaune', 150 + 40 * Math.cos(Math.PI / 6), 150 + 40 * Math.sin(Math.PI / 6), 12]])
+    .concat(range(0, 5).map(i => { const a = i * Math.PI / 3, cx = 150 + 30 * Math.cos(a), cy = 150 + 30 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
+      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="16" ry="10" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, 'rose', cx + 3 * Math.cos(a), cy + 3 * Math.sin(a), 18]; }))
+    .concat([['<circle cx="150" cy="150" r="14"/>', 'vert', 150, 151, 20]])
+    .concat([[22, 22], [278, 22], [22, 278], [278, 278]].map(([x, y]) => [`<circle cx="${x}" cy="${y}" r="16"/>`, 'vert', x, y + 1, 20])),
+    deco: '' },
+  { id: 'mandala2', name: 'le mandala étoile', tier: 3, r: [
+    ['<rect x="0" y="0" width="300" height="300"/>', 'jaune', 20, 150, 24]]
+    .concat(range(0, 15).map(i => { const a = (i + 0.5) * Math.PI / 8, h = Math.PI / 16 * 0.92, P = (r, b) => (150 + r * Math.cos(b)).toFixed(1) + ',' + (150 + r * Math.sin(b)).toFixed(1);
+      return [`<polygon points="${P(94, a - h)} ${P(142, a)} ${P(94, a + h)}"/>`, i % 2 ? 'violet' : 'rose', 150 + 108 * Math.cos(a), 150 + 108 * Math.sin(a), 18]; }))
+    .concat(range(0, 7).map(i => { const a = i * Math.PI / 4, P = (r, b) => (150 + r * Math.cos(b)).toFixed(1) + ',' + (150 + r * Math.sin(b)).toFixed(1);
+      return [`<polygon points="${P(56, a)} ${P(80, a - 0.24)} ${P(104, a)} ${P(80, a + 0.24)}"/>`, i % 2 ? 'vert' : 'bleu', 150 + 82 * Math.cos(a), 150 + 82 * Math.sin(a), 18]; }))
+    .concat([['<circle cx="150" cy="150" r="60"/>', 'orange', 150 + 52 * Math.cos(Math.PI / 8), 150 + 52 * Math.sin(Math.PI / 8), 12]])
+    .concat(range(0, 7).map(i => { const a = i * Math.PI / 4 + Math.PI / 8, cx = 150 + 38 * Math.cos(a), cy = 150 + 38 * Math.sin(a), d = (a * 180 / Math.PI).toFixed(1);
+      return [`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="17" ry="10" transform="rotate(${d} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`, 'ciel', cx, cy, 18]; }))
+    .concat([[cStar(150, 150, 22, 10, 8), 'rouge', 150, 151, 16]]),
+    deco: '' },
 ];
 
 // ---- les codes : à chaque couleur du dessin on donne une valeur, et chaque zone affiche une « question » qui vaut cette valeur
@@ -3275,15 +3409,30 @@ const CMODES = {
     if (r < .25) { const a = rint(1, v - 1); return `${a}+${v - a}`; } if (r < .5) { const a = rint(v + 1, v + 20); return `${a}−${a - v}`; }
     if (r < .75) { const f = range(2, 9).filter(b => v % b === 0 && v / b <= 10 && v / b >= 2); if (f.length) { const b = pick(f); return `${b}×${v / b}`; } }
     const b = rint(2, 5); return `${v * b}÷${b}`; }, calc: 1 },
+  pastilles: { vals: k => null, word: 'dot', sp: (v, c) => `La pastille est ${CPAL[c][1]}` },
+  voyelles: { vals: k => shuffle('AEIOUY'.split('')).slice(0, k).sort(), lab: v => v, sp: v => `C'est la voyelle ${v}` },
+  bdpq: { vals: k => shuffle('BDPQNU'.split('')).slice(0, k).sort(), lab: v => v.toLowerCase(), code: v => v + ' ' + v.toLowerCase(), sp: v => `C'est la lettre ${v}` },
+  syllabes: { vals: k => shuffle(['MA', 'PA', 'LO', 'RI', 'TU', 'BE', 'NO', 'SA', 'FI', 'JU', 'CO', 'DA']).slice(0, k).sort(), lab: v => v.toLowerCase(), code: v => v + ' ' + v.toLowerCase(), sp: v => `C'est la syllabe ${v.toLowerCase()}` },
+  apres: { vals: (k, o) => shuffle(range(2, o.max || 10)).slice(0, k).sort((a, b) => a - b), lab: v => `après ${v - 1}`, sp: v => `Après ${v - 1}, il y a ${v}` },
+  avant: { vals: (k, o) => shuffle(range(1, (o.max || 10) - 1)).slice(0, k).sort((a, b) => a - b), lab: v => `avant ${v + 1}`, sp: v => `Avant ${v + 1}, il y a ${v}` },
+  compl10: { vals: k => shuffle(range(1, 9)).slice(0, k).sort((a, b) => a - b), lab: v => `${10 - v}+?=10`, sp: v => `${10 - v} plus ${v}, ça fait 10. Le nombre caché, c'est ${v}` },
+  add3: { vals: (k, o) => shuffle(range(3, o.max || 12)).slice(0, k).sort((a, b) => a - b), lab: v => { const a = rint(1, v - 2), b = rint(1, v - a - 1); return `${a}+${b}+${v - a - b}`; }, calc: 1 },
+  add2c: { vals: (k, o) => shuffle(range(o.min, o.max)).slice(0, k).sort((a, b) => a - b), lab: v => { const a = rint(10, v - 10); return `${a}+${v - a}`; }, calc: 1 },
+  sub2c: { vals: (k, o) => shuffle(range(o.min, o.max)).slice(0, k).sort((a, b) => a - b), lab: (v, o) => { const a = rint(v + 10, o.top); return `${a}−${a - v}`; }, calc: 1 },
+  moitie: { vals: k => shuffle(range(2, 12)).slice(0, k).sort((a, b) => a - b), lab: v => Math.random() < .5 || v % 2 ? `moitié de ${v * 2}` : `double de ${v / 2}`, calc: 1 },
   mots: { vals: k => null, word: 'fr', sp: (v, c) => `C'est écrit ${CPAL[c][1]}` },
   anglais: { vals: k => null, word: 'en', sp: (v, c) => `${CPAL[c][2]}, c'est ${CPAL[c][1]} en français` },
-  lettresnb: { vals: k => shuffle(range(11, 20)).slice(0, k).sort((a, b) => a - b), lab: v => frNum(v), sp: v => `C'est écrit ${frNum(v)}, c'est le ${v}` },
+  lettresnb: { vals: (k, o) => shuffle(range(o.min || 11, o.max || 20)).slice(0, k).sort((a, b) => a - b), lab: v => frNum(v), sp: v => `C'est écrit ${frNum(v)}, c'est le ${v}` },
 };
-const cSpeak = t => t.replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ');
+const cSpeak = t => t.replace(/moitié de (\d+)/, 'la moitié de $1').replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ');
 // q = { type:'color', scene, mode, opt }
+const CTIER = { 3: [1], 4: [1, 2], 5: [2, 3], 6: [2, 3], 7: [2, 3, 3], 8: [3] };
+let cRecent = [];
 function qColor(mode, opt = {}) {
-  const pool = SCENES.filter(s => !opt.easy || s.easy);
-  const sc = pick(pool);
+  const tiers = opt.tier || CTIER[opt.age] || [1, 2, 3];
+  let pool = SCENES.filter(s => tiers.includes(s.tier || (s.easy ? 1 : 2)));
+  const fresh = pool.filter(s => !cRecent.includes(s.id)); if (fresh.length) pool = fresh;
+  const sc = pick(pool); cRecent = [sc.id].concat(cRecent).slice(0, Math.min(4, Math.floor(pool.length / 2) + 1));
   return { type: 'color', key: 'col-' + sc.id, scene: sc, mode, opt,
     say: CMODES[mode].free ? 'Choisis une couleur, puis touche le dessin pour le colorier !' : CMODES[mode].word ? 'Lis le nom de la couleur dans chaque partie du dessin, puis colorie-la !' : 'Regarde le code en bas : chaque partie du dessin a sa couleur. Choisis une couleur, puis touche les bonnes parties !' };
 }
@@ -3307,6 +3456,7 @@ function renderColor() {
     if (!z.lab) return '';
     let x = r[2], y = r[3];
     if (r[5]) { const a = Math.PI * [0.82, 0.18, 0.7, 0.3, 0.6, 0.4][[125, 106, 87, 68, 49, 30].indexOf(r[5])]; x = 150 + r[5] * Math.cos(a); y = 252 - r[5] * Math.sin(a); }
+    if (M.word === 'dot') return `<circle class="cdot" id="cl${z.i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" style="fill:${CPAL[z.need][0]}"/>`;
     if (M.dots) { const n = z.val, per = n <= 3 ? n : Math.ceil(n / 2), rows = Math.ceil(n / per), g = 6.2;
       return `<g class="clab" id="cl${z.i}">${range(0, n - 1).map(k => `<circle cx="${(x + ((k % per) - (per - 1) / 2) * g).toFixed(1)}" cy="${(y - 2 + (Math.floor(k / per) - (rows - 1) / 2) * g).toFixed(1)}" r="2.4"/>`).join('')}</g>`; }
     return `<text class="clab" id="cl${z.i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" data-w="${r[4]}">${esc(z.lab)}</text>`;
@@ -3364,35 +3514,60 @@ ACT.cfin = () => {
 };
 
 WORLDS.push({ id: 'coloriage', name: 'Coloriages magiques', icon: '🎨', color: '#ec407a', levels: [
-    { age: 3, title: 'Coloriage libre', k: 'colo-libre', type: 'color', n: 1, gen: () => qColor('libre', { easy: 1 }) },
-    { age: 3, title: 'Les points de 1 à 3', k: 'colo-pts3', type: 'color', n: 1, gen: () => qColor('points', { k: 3, easy: 1 }) },
-    { age: 3, title: 'Les chiffres de 1 à 3', k: 'colo-ch3', type: 'color', n: 1, gen: () => qColor('chiffres', { k: 3, easy: 1 }) },
-    { age: 3, title: 'Mon grand coloriage', k: 'colo-libre2', type: 'color', n: 1, gen: () => qColor('libre', {}) },
-    { age: 4, title: 'Les points de 1 à 5', k: 'colo-pts5', type: 'color', n: 1, gen: () => qColor('points', { k: 5 }) },
-    { age: 4, title: 'Les chiffres de 1 à 6', k: 'colo-ch6', type: 'color', n: 1, gen: () => qColor('chiffres', { k: 6 }) },
-    { age: 4, title: 'Les formes', k: 'colo-formes', type: 'color', n: 1, gen: () => qColor('formes', { k: 6 }) },
-    { age: 4, title: 'Les lettres A, B, C, D', k: 'colo-let4', type: 'color', n: 1, gen: () => qColor('lettres', { k: 4 }) },
-    { age: 4, title: 'Les lettres majuscules', k: 'colo-let7', type: 'color', n: 1, gen: () => qColor('lettres', { k: 7 }) },
-    { age: 5, title: 'Les lettres minuscules', k: 'colo-min', type: 'color', n: 1, gen: () => qColor('minuscules', { k: 6 }) },
-    { age: 5, title: 'Plus 1, moins 1', k: 'colo-p1', type: 'color', n: 1, gen: () => qColor('plus1', { k: 5 }) },
-    { age: 5, title: 'Additions jusqu\'à 5', k: 'colo-add5', type: 'color', n: 1, gen: () => qColor('add', { k: 4, min: 2, max: 5 }) },
-    { age: 5, title: 'Additions jusqu\'à 7', k: 'colo-add7', type: 'color', n: 1, gen: () => qColor('add', { k: 6, min: 2, max: 7 }) },
-    { age: 5, title: 'Les chiffres de 1 à 9', k: 'colo-ch9', type: 'color', n: 1, gen: () => qColor('chiffres', { k: 9 }) },
-    { age: 6, title: 'Additions jusqu\'à 10', k: 'colo-add10', type: 'color', n: 1, gen: () => qColor('add', { k: 7, min: 2, max: 10 }) },
-    { age: 6, title: 'Les doubles', k: 'colo-dbl', type: 'color', n: 1, gen: () => qColor('doubles', { k: 6 }) },
-    { age: 6, title: 'Soustractions jusqu\'à 10', k: 'colo-sub10', type: 'color', n: 1, gen: () => qColor('sub', { k: 7, min: 0, max: 10 }) },
-    { age: 6, title: 'Additions et soustractions', k: 'colo-as10', type: 'color', n: 1, gen: () => qColor('addsub', { k: 7, max: 10 }) },
-    { age: 6, title: 'Lire les couleurs', k: 'colo-mots', type: 'color', n: 1, gen: () => qColor('mots', { k: 9 }) },
-    { age: 7, title: 'Additions jusqu\'à 20', k: 'colo-add20', type: 'color', n: 1, gen: () => qColor('add', { k: 7, min: 8, max: 20 }) },
-    { age: 7, title: 'Soustractions jusqu\'à 20', k: 'colo-sub20', type: 'color', n: 1, gen: () => qColor('sub', { k: 7, min: 1, max: 20 }) },
-    { age: 7, title: 'Calculs avec les dizaines', k: 'colo-cent', type: 'color', n: 1, gen: () => qColor('cent', { k: 7 }) },
-    { age: 7, title: 'Les couleurs en anglais', k: 'colo-en', type: 'color', n: 1, gen: () => qColor('anglais', { k: 9 }) },
-    { age: 7, title: 'Tables de 2, 5 et 10', k: 'colo-mul2510', type: 'color', n: 1, gen: () => qColor('mul', { k: 7, t: [2, 5, 10] }) },
-    { age: 8, title: 'Tables de 2 à 5', k: 'colo-mul25', type: 'color', n: 1, gen: () => qColor('mul', { k: 7, t: [2, 3, 4, 5] }) },
-    { age: 8, title: 'Tables de 6 à 9', k: 'colo-mul69', type: 'color', n: 1, gen: () => qColor('mul', { k: 7, t: [6, 7, 8, 9] }) },
-    { age: 8, title: 'Les divisions', k: 'colo-div', type: 'color', n: 1, gen: () => qColor('div', { k: 7 }) },
-    { age: 8, title: 'Les nombres en lettres', k: 'colo-nbl', type: 'color', n: 1, gen: () => qColor('lettresnb', { k: 7 }) },
-    { age: 8, title: 'Le grand mélange', k: 'colo-mix', type: 'color', n: 1, gen: () => qColor('melange', { k: 8 }) },
+    { age: 3, title: 'Coloriage libre', k: 'colo-libre', type: 'color', n: 1, gen: () => qColor('libre', { age: 3 }) },
+    { age: 3, title: 'Les pastilles de couleur', k: 'colo-past', type: 'color', n: 1, gen: () => qColor('pastilles', { age: 3, k: 4 }) },
+    { age: 3, title: 'Les points de 1 à 3', k: 'colo-pts3', type: 'color', n: 1, gen: () => qColor('points', { age: 3, k: 3 }) },
+    { age: 3, title: 'Les chiffres de 1 à 3', k: 'colo-ch3', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 3, k: 3 }) },
+    { age: 3, title: 'Les pastilles : tout le dessin', k: 'colo-past2', type: 'color', n: 1, gen: () => qColor('pastilles', { age: 3, k: 7, tier: [1, 2] }) },
+    { age: 3, title: 'Les points de 1 à 4', k: 'colo-pts4', type: 'color', n: 1, gen: () => qColor('points', { age: 3, k: 4 }) },
+    { age: 3, title: 'Les chiffres de 1 à 4', k: 'colo-ch4', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 3, k: 4 }) },
+    { age: 3, title: 'Mon grand coloriage', k: 'colo-libre2', type: 'color', n: 1, gen: () => qColor('libre', { age: 3, tier: [2, 3] }) },
+    { age: 4, title: 'Les points de 1 à 5', k: 'colo-pts5', type: 'color', n: 1, gen: () => qColor('points', { age: 4, k: 5 }) },
+    { age: 4, title: 'Les chiffres de 1 à 6', k: 'colo-ch6', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 4, k: 6 }) },
+    { age: 4, title: 'Les formes', k: 'colo-formes', type: 'color', n: 1, gen: () => qColor('formes', { age: 4, k: 6 }) },
+    { age: 4, title: 'Les points de 1 à 6', k: 'colo-pts6', type: 'color', n: 1, gen: () => qColor('points', { age: 4, k: 6, tier: [2] }) },
+    { age: 4, title: 'Les lettres A, B, C, D', k: 'colo-let4', type: 'color', n: 1, gen: () => qColor('lettres', { age: 4, k: 4 }) },
+    { age: 4, title: 'Les voyelles', k: 'colo-voy', type: 'color', n: 1, gen: () => qColor('voyelles', { age: 4, k: 6 }) },
+    { age: 4, title: 'Les lettres majuscules', k: 'colo-let7', type: 'color', n: 1, gen: () => qColor('lettres', { age: 4, k: 7 }) },
+    { age: 4, title: 'Les chiffres de 1 à 8', k: 'colo-ch8', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 4, k: 8, tier: [2, 3] }) },
+    { age: 4, title: 'Coloriage libre géant', k: 'colo-libre3', type: 'color', n: 1, gen: () => qColor('libre', { age: 4, tier: [3] }) },
+    { age: 5, title: 'Les lettres minuscules', k: 'colo-min', type: 'color', n: 1, gen: () => qColor('minuscules', { age: 5, k: 6 }) },
+    { age: 5, title: 'b, d, p, q', k: 'colo-bdpq', type: 'color', n: 1, gen: () => qColor('bdpq', { age: 5, k: 6 }) },
+    { age: 5, title: 'Les syllabes', k: 'colo-syl', type: 'color', n: 1, gen: () => qColor('syllabes', { age: 5, k: 7 }) },
+    { age: 5, title: 'Le nombre d\'après', k: 'colo-apres', type: 'color', n: 1, gen: () => qColor('apres', { age: 5, k: 7 }) },
+    { age: 5, title: 'Plus 1, moins 1', k: 'colo-p1', type: 'color', n: 1, gen: () => qColor('plus1', { age: 5, k: 5 }) },
+    { age: 5, title: 'Additions jusqu\'à 5', k: 'colo-add5', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 4, min: 2, max: 5 }) },
+    { age: 5, title: 'Additions jusqu\'à 7', k: 'colo-add7', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 6, min: 2, max: 7 }) },
+    { age: 5, title: 'Les chiffres de 1 à 9', k: 'colo-ch9', type: 'color', n: 1, gen: () => qColor('chiffres', { age: 5, k: 9 }) },
+    { age: 5, title: 'Additions jusqu\'à 9', k: 'colo-add9', type: 'color', n: 1, gen: () => qColor('add', { age: 5, k: 8, min: 2, max: 9, tier: [3] }) },
+    { age: 6, title: 'Le nombre d\'avant', k: 'colo-avant', type: 'color', n: 1, gen: () => qColor('avant', { age: 6, k: 8 }) },
+    { age: 6, title: 'Lire les nombres', k: 'colo-lnb10', type: 'color', n: 1, gen: () => qColor('lettresnb', { age: 6, k: 8, min: 1, max: 10 }) },
+    { age: 6, title: 'Additions jusqu\'à 10', k: 'colo-add10', type: 'color', n: 1, gen: () => qColor('add', { age: 6, k: 7, min: 2, max: 10 }) },
+    { age: 6, title: 'Les doubles', k: 'colo-dbl', type: 'color', n: 1, gen: () => qColor('doubles', { age: 6, k: 6 }) },
+    { age: 6, title: 'Faire 10', k: 'colo-c10', type: 'color', n: 1, gen: () => qColor('compl10', { age: 6, k: 8 }) },
+    { age: 6, title: 'Soustractions jusqu\'à 10', k: 'colo-sub10', type: 'color', n: 1, gen: () => qColor('sub', { age: 6, k: 7, min: 0, max: 10 }) },
+    { age: 6, title: 'Trois nombres', k: 'colo-add3', type: 'color', n: 1, gen: () => qColor('add3', { age: 6, k: 8, max: 12 }) },
+    { age: 6, title: 'Additions et soustractions', k: 'colo-as10', type: 'color', n: 1, gen: () => qColor('addsub', { age: 6, k: 7, max: 10 }) },
+    { age: 6, title: 'Lire les couleurs', k: 'colo-mots', type: 'color', n: 1, gen: () => qColor('mots', { age: 6, k: 9 }) },
+    { age: 7, title: 'Additions jusqu\'à 20', k: 'colo-add20', type: 'color', n: 1, gen: () => qColor('add', { age: 7, k: 7, min: 8, max: 20 }) },
+    { age: 7, title: 'Soustractions jusqu\'à 20', k: 'colo-sub20', type: 'color', n: 1, gen: () => qColor('sub', { age: 7, k: 7, min: 1, max: 20 }) },
+    { age: 7, title: '+ et − jusqu\'à 20', k: 'colo-as20', type: 'color', n: 1, gen: () => qColor('addsub', { age: 7, k: 9, max: 20, tier: [3] }) },
+    { age: 7, title: 'Calculs avec les dizaines', k: 'colo-cent', type: 'color', n: 1, gen: () => qColor('cent', { age: 7, k: 7 }) },
+    { age: 7, title: 'Additions jusqu\'à 50', k: 'colo-add50', type: 'color', n: 1, gen: () => qColor('add2c', { age: 7, k: 8, min: 21, max: 50 }) },
+    { age: 7, title: 'Soustractions jusqu\'à 50', k: 'colo-sub50', type: 'color', n: 1, gen: () => qColor('sub2c', { age: 7, k: 8, min: 5, max: 35, top: 50 }) },
+    { age: 7, title: 'Moitiés et doubles', k: 'colo-moitie', type: 'color', n: 1, gen: () => qColor('moitie', { age: 7, k: 8 }) },
+    { age: 7, title: 'Les couleurs en anglais', k: 'colo-en', type: 'color', n: 1, gen: () => qColor('anglais', { age: 7, k: 9 }) },
+    { age: 7, title: 'Tables de 2, 5 et 10', k: 'colo-mul2510', type: 'color', n: 1, gen: () => qColor('mul', { age: 7, k: 7, t: [2, 5, 10] }) },
+    { age: 7, title: 'Tables de 3 et 4', k: 'colo-mul34', type: 'color', n: 1, gen: () => qColor('mul', { age: 7, k: 8, t: [3, 4] }) },
+    { age: 8, title: 'Tables de 2 à 5', k: 'colo-mul25', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 7, t: [2, 3, 4, 5] }) },
+    { age: 8, title: 'Tables de 6 à 9', k: 'colo-mul69', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 7, t: [6, 7, 8, 9] }) },
+    { age: 8, title: 'Toutes les tables', k: 'colo-mul210', type: 'color', n: 1, gen: () => qColor('mul', { age: 8, k: 9, t: [2, 3, 4, 5, 6, 7, 8, 9, 10] }) },
+    { age: 8, title: 'Additions jusqu\'à 100', k: 'colo-add100', type: 'color', n: 1, gen: () => qColor('add2c', { age: 8, k: 9, min: 30, max: 100 }) },
+    { age: 8, title: 'Soustractions jusqu\'à 100', k: 'colo-sub100', type: 'color', n: 1, gen: () => qColor('sub2c', { age: 8, k: 9, min: 10, max: 80, top: 100 }) },
+    { age: 8, title: 'Les divisions', k: 'colo-div', type: 'color', n: 1, gen: () => qColor('div', { age: 8, k: 7 }) },
+    { age: 8, title: 'Les nombres en lettres', k: 'colo-nbl', type: 'color', n: 1, gen: () => qColor('lettresnb', { age: 8, k: 7 }) },
+    { age: 8, title: 'Le grand mélange', k: 'colo-mix', type: 'color', n: 1, gen: () => qColor('melange', { age: 8, k: 8 }) },
+    { age: 8, title: 'Le super mélange', k: 'colo-mix2', type: 'color', n: 1, gen: () => qColor('melange', { age: 8, k: 10 }) },
 ] });
 
 // Ordre de l'accueil : du plus important (bases de maternelle) au moins important
@@ -3858,6 +4033,17 @@ const EXPLAIN = {
   memoire: [[/./, 'Retourne deux cartes. Si elles vont ensemble, c\'est une paire et elles restent ouvertes ! Sinon, elles se referment : retiens bien où elles sont.', '🃏 + 🃏 = ✅']],
   puzzles: [[/./, 'Fais glisser chaque pièce à la bonne place pour reconstruire l\'image. Regarde les couleurs et les bords pour t\'aider !', '🧩 ➜ 🖼️']],
   coloriage: [
+    [/pastilles/, 'Dans chaque partie du dessin, il y a une petite pastille de couleur. Choisis la même couleur en bas, puis touche la partie pour la colorier !', '🔴 ➜ 🔴'],
+    [/voyelles/, 'Les voyelles sont A, E, I, O, U et Y. Chaque voyelle a sa couleur dans le code : trouve-la et colorie !', 'A = 🔴 · O = 🔵'],
+    [/b, d, p, q/, 'Attention, ces lettres se ressemblent ! Le b a le ventre à droite, le d à gauche, le p en bas à droite, le q en bas à gauche. Regarde bien avant de colorier !', 'b d p q'],
+    [/syllabes/, 'Une syllabe, c\'est un petit morceau de mot, comme « ma » ou « lo ». Lis la syllabe dans la partie, cherche-la dans le code, puis colorie !', 'MA ma = 🟢'],
+    [/d'après/, 'Le nombre d\'après, c\'est celui qui vient juste après quand on compte. Après 4, il y a 5 ! Trouve-le, puis cherche sa couleur.', 'après 4 ➜ <b>5</b>'],
+    [/d'avant/, 'Le nombre d\'avant, c\'est celui qui vient juste avant quand on compte. Avant 7, il y a 6 ! Trouve-le, puis cherche sa couleur.', 'avant 7 ➜ <b>6</b>'],
+    [/Lire les nombres/, 'Les nombres sont écrits en lettres : « trois », « sept »… Lis le mot, trouve le nombre, puis colorie avec sa couleur !', 'sept = <b>7</b>'],
+    [/Faire 10/, 'Combien faut-il ajouter pour arriver à 10 ? 7 + 3 = 10, donc le nombre caché est 3. Trouve-le et colorie !', '7 + <b>?</b> = 10 ➜ <b>3</b>'],
+    [/Trois nombres/, 'Il y a trois nombres à ajouter. Commence par les deux premiers, puis ajoute le troisième : 2 + 3 + 1, c\'est 5 + 1 = 6.', '2 + 3 + 1 = <b>6</b>'],
+    [/Moitiés/, 'La moitié, c\'est partager en deux parts égales : la moitié de 8, c\'est 4. Le double, c\'est deux fois plus : le double de 4, c\'est 8.', 'moitié de 8 = <b>4</b>'],
+    [/\+ et −/, 'Il y a des additions et des soustractions mélangées. Regarde bien le signe : + on ajoute, − on enlève !', '12 − 5 = <b>7</b>'],
     [/libre|grand coloriage/, 'Choisis une couleur en touchant un rond de couleur, puis touche une partie du dessin pour la colorier. Tu peux changer de couleur quand tu veux ! Quand ton dessin est fini, appuie sur « J\'ai fini ».', '🎨 ➜ 👆 ➜ 🖼️'],
     [/points/, 'Dans chaque partie du dessin, il y a des points. Compte-les ! Le code te dit quelle couleur va avec ce nombre de points. Choisis la couleur, puis touche la partie.', '••• = 🟠'],
     [/chiffres/, 'Chaque partie du dessin a un chiffre. Dans le code, chaque chiffre a sa couleur. Choisis la couleur du chiffre, puis touche toutes les parties qui ont ce chiffre. À la fin, un joli dessin apparaît !', '2 = 🔴 · 3 = 🟠'],
@@ -3868,7 +4054,7 @@ const EXPLAIN = {
     [/Additions|doubles/, 'Dans chaque partie, il y a un calcul. Calcule-le dans ta tête ! Le résultat te dit la couleur : regarde le code. Par exemple 2 + 3 = 5, et le 5 c\'est vert.', '2 + 3 = <b>5</b> ➜ 🟢'],
     [/Soustractions/, 'Dans chaque partie, il y a une soustraction : on enlève. Calcule le résultat, puis cherche sa couleur dans le code !', '7 − 3 = <b>4</b> ➜ 🟡'],
     [/dizaines/, 'Ici on calcule avec des dizaines : 30 + 20, c\'est 3 dizaines et 2 dizaines, donc 5 dizaines = 50. Trouve le résultat, puis sa couleur !', '30 + 20 = <b>50</b> ➜ 🔵'],
-    [/Tables/, 'Dans chaque partie, il y a une multiplication. Récite ta table pour trouver le résultat, puis colorie avec la couleur du code !', '3 × 4 = <b>12</b> ➜ 🟣'],
+    [/[Tt]ables/, 'Dans chaque partie, il y a une multiplication. Récite ta table pour trouver le résultat, puis colorie avec la couleur du code !', '3 × 4 = <b>12</b> ➜ 🟣'],
     [/divisions/, 'Diviser, c\'est partager en parts égales. 12 ÷ 3, c\'est 12 partagé en 3 : ça fait 4. Trouve le résultat et sa couleur !', '12 ÷ 3 = <b>4</b> ➜ 🟡'],
     [/nombres en lettres/, 'Les nombres sont écrits en lettres. Lis le mot, trouve le nombre, puis cherche sa couleur dans le code !', 'quinze = <b>15</b> ➜ 🔴'],
     [/mélange/, 'Toutes les opérations sont mélangées : plus, moins, fois et divisé. Regarde bien le signe avant de calculer !', '+ − × ÷'],
