@@ -1,6 +1,6 @@
 {
- "version": "5.10.1",
- "code": 41,
- "notes": "Appli allégée : les anciennes images de coloriage qui ne servaient plus sont retirées.",
+ "version": "5.10.2",
+ "code": 42,
+ "notes": "Les trophées de Matsu sont plus nets.",
  "apk": "MatLearning.apk"
 }
